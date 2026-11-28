@@ -43,9 +43,16 @@ var ruido_en: Vector3 = Vector3.ZERO
 var lado: String = "derecha"
 @onready var exclamacion: Node = get_node_or_null("Exclamacion")
 @onready var sonido_alerta: AudioStreamPlayer3D = $Gruñido
+var _senal: SenalAlerta = null
 
 
 func _ready() -> void:
+	_senal = SenalAlerta.new()
+	add_child(_senal)
+	var alto_senal: float = 5.4
+	if exclamacion is Node3D:
+		alto_senal = (exclamacion as Node3D).position.y
+	_senal.configurar(sprite, alto_senal)
 	rapidez = 1.2
 	super._ready()
 	add_to_group(Grupos.OYENTES)
@@ -102,7 +109,10 @@ func decidir():
 
 
 func cambiar_a(nuevo):
+	var antes = estado
 	estado = nuevo
+	if estado == Estado.INVESTIGAR and antes != Estado.INVESTIGAR and _senal != null:
+		_senal.alertar()
 	if estado == Estado.EN_PUESTO:
 		_ciclo_puesto = 0.0
 	print(name, " -> ", Estado.keys()[estado], " cuadro ",
@@ -120,7 +130,15 @@ func cambiar_a(nuevo):
 
 func mostrar_alerta():
 	if exclamacion:
-		exclamacion.visible = estado == Estado.INVESTIGAR or estado == Estado.MIRAR
+		exclamacion.visible = false
+	if _senal == null:
+		return
+	if estado == Estado.INVESTIGAR:
+		_senal.modo("!")
+	elif estado == Estado.MIRAR:
+		_senal.modo("?")
+	else:
+		_senal.modo("")
 
 
 # La llama quien hace el ruido (o una criatura vecina). Un ruido nuevo la
