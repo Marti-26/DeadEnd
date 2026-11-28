@@ -7,7 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://dod061kp0qs5t" path="res://assets/chico amable/chico_amable_confundido_frente_2.png" id="chico_confundido_2"]
 [ext_resource type="Texture2D" uid="uid://yutkbw43sxan" path="res://assets/chico amable/chico_amable_entusiasmado_frente_1.png" id="chico_entusiasmado_1"]
 [ext_resource type="Texture2D" uid="uid://p7kj2wxp4462" path="res://assets/chico amable/chico_amable_entusiasmado_frente_2.png" id="chico_entusiasmado_2"]
-[ext_resource type="Script" uid="uid://cjb6fbriprfvw" path="res://salud.gd" id="3_3near"]
+[ext_resource type="Script" uid="uid://cjb6fbriprfvw" path="res://mecanicas/salud.gd" id="3_3near"]
 [ext_resource type="Script" uid="uid://c1k5r6vr7x3vc" path="res://personajes/Gatita/sombra_pies.gd" id="sombra_pies"]
 
 
