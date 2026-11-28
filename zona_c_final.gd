@@ -14,17 +14,53 @@ extends Node3D
 
 const INICIO_LUZ: float = -32.0
 const FIN_LUZ: float = 34.0
-const BALDOSA_OSCURA: Color = Color(0.20, 0.28, 0.29)
-const BALDOSA_DORADA: Color = Color(0.69, 0.61, 0.43)
-const JUNTA_OSCURA: Color = Color(0.09, 0.13, 0.14)
-const JUNTA_DORADA: Color = Color(0.30, 0.27, 0.21)
-const PARED_OSCURA: Color = Color(0.22, 0.34, 0.33)
-const PARED_DORADA: Color = Color(0.68, 0.60, 0.44)
-const PARED_JUNTA_OSCURA: Color = Color(0.08, 0.13, 0.13)
-const PARED_JUNTA_DORADA: Color = Color(0.29, 0.27, 0.22)
-const VENTANA_DORADA: Color = Color(0.74, 0.65, 0.47)
-const LUZ_VENTANA: Color = Color(1.0, 0.92, 0.76)
-const PARTELUZ_DORADO: Color = Color(0.55, 0.48, 0.36)
+const BALDOSA_OSCURA: Color = Color(0.13, 0.18, 0.21)
+const BALDOSA_DORADA: Color = Color(0.4, 0.5, 0.55)
+const JUNTA_OSCURA: Color = Color(0.05, 0.07, 0.09)
+const JUNTA_DORADA: Color = Color(0.13, 0.17, 0.2)
+const PARED_OSCURA: Color = Color(0.14, 0.21, 0.24)
+const PARED_DORADA: Color = Color(0.36, 0.48, 0.53)
+const PARED_JUNTA_OSCURA: Color = Color(0.05, 0.08, 0.1)
+const PARED_JUNTA_DORADA: Color = Color(0.12, 0.17, 0.2)
+const VENTANA_DORADA: Color = Color(0.8, 0.91, 0.97)
+const LUZ_VENTANA: Color = Color(0.82, 0.93, 1.0)
+const PARTELUZ_DORADO: Color = Color(0.22, 0.29, 0.33)
+const AMBIENTE_INICIO: Color = Color(0.35, 0.5, 0.62)
+const AMBIENTE_FIN: Color = Color(0.6, 0.76, 0.88)
+const LUZ_FRIA: Color = Color(0.72, 0.85, 1.0)
+const RAYO_FRIO: Color = Color(0.72, 0.88, 1.0)
+const RAYO_SOL: Color = Color(1.0, 0.86, 0.62)
+const DIRECCION_SOL: Vector3 = Vector3(0.32, -0.78, 0.54)
+const SHADER_RAYO_AMANECER: String = """
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, blend_add;
+uniform vec4 color : source_color = vec4(0.72, 0.88, 1.0, 1.0);
+uniform float intensidad = 0.0;
+uniform float tiempo = 0.0;
+uniform bool en_piso = false;
+float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float r2(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), u.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+void fragment() {
+	float lados = smoothstep(0.0, 0.22, UV.x) * smoothstep(0.0, 0.22, 1.0 - UV.x);
+	float valor;
+	if (en_piso) {
+		float largo = smoothstep(0.0, 0.3, UV.y) * smoothstep(0.0, 0.3, 1.0 - UV.y);
+		valor = lados * largo * 0.55;
+	} else {
+		float caida = pow(1.0 - UV.y, 1.2) * smoothstep(0.0, 0.06, UV.y);
+		float hebras = 0.65 + 0.35 * r2(vec2(UV.x * 7.0 + tiempo * 0.05, UV.y * 1.5));
+		vec2 celda = floor(vec2(UV.x * 40.0, UV.y * 90.0 - tiempo * 2.0));
+		float polvo = step(0.992, h2(celda)) * 1.8;
+		valor = lados * caida * (hebras * 0.32 + polvo * 0.5);
+	}
+	ALBEDO = color.rgb * valor * intensidad;
+}
+"""
 var energias: Dictionary = {}
 var baldosas: Array[Dictionary] = []
 var paredes: Array[Dictionary] = []
@@ -34,6 +70,7 @@ var avance_maximo: float = INICIO_LUZ
 var anuncio_reproducido := false
 var terminado: bool = false
 var _tiempo_luz: float = 0.0
+var _rayos: Array[Dictionary] = []
 
 const Z_BORDE_ORIGINAL: float = 5.85
 const POSICIONES_X: Dictionary = {
@@ -61,8 +98,9 @@ const ANCHO_HUECO_PUERTA: float = 1.6
 func _ready() -> void:
 	ambiente.environment = ambiente.environment.duplicate(true)
 	ambiente.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	ambiente.environment.ambient_light_color = Color(1.0, 0.85, 0.63)
-	ambiente.environment.ambient_light_energy = 0.045
+	ambiente.environment.ambient_light_color = AMBIENTE_INICIO
+	ambiente.environment.ambient_light_energy = 0.08
+	ambiente.environment.background_color = Color(0.02, 0.035, 0.055)
 	Partida.estres = 0.0
 	_ocultar_indicadores_hud.call_deferred()
 	_completar_muro()
@@ -73,10 +111,12 @@ func _ready() -> void:
 	_retirar_barandas()
 	_cerrar_borde_anden()
 	_preparar_atmosfera()
+	_crear_rayos_amanecer.call_deferred()
 
 	for luz in luces.get_children():
 		if luz is OmniLight3D:
-			energias[luz] = luz.light_energy
+			luz.light_color = LUZ_FRIA
+			energias[luz] = luz.light_energy * 0.8
 			luz.light_energy = 0.0
 
 	for nodo in estacion.get_children():
@@ -121,10 +161,11 @@ func _process(delta: float) -> void:
 	_actualizar_audio_anden()
 	var progreso: float = smoothstep(INICIO_LUZ, FIN_LUZ, avance_maximo)
 
-	ambiente.environment.ambient_light_energy = lerpf(0.045, 0.70, progreso)
-	ambiente.environment.ambient_light_color = Color(1.0, 0.85, 0.63).lerp(Color(1.0, 0.96, 0.87), progreso)
+	ambiente.environment.ambient_light_energy = lerpf(0.08, 0.45, progreso)
+	ambiente.environment.ambient_light_color = AMBIENTE_INICIO.lerp(AMBIENTE_FIN, progreso)
 	_tiempo_luz += delta
 	_actualizar_atmosfera(progreso)
+	_actualizar_rayos()
 
 	for luz in energias:
 		var cercania: float = smoothstep(-9.0, 7.0, avance_maximo - luz.global_position.x)
@@ -158,7 +199,7 @@ func _process(delta: float) -> void:
 		ventana["mezcla"] = move_toward(ventana["mezcla"], objetivo, delta * 0.65)
 		var material: StandardMaterial3D = ventana["material"]
 		material.albedo_color = ventana["inicial"].lerp(VENTANA_DORADA, ventana["mezcla"])
-		material.emission_energy_multiplier = 0.20 * ventana["mezcla"]
+		material.emission_energy_multiplier = 0.9 * ventana["mezcla"]
 
 	for parteluz in parteluces:
 		var tramo: float = smoothstep(-16.0, FIN_LUZ, parteluz["x"])
@@ -290,16 +331,18 @@ func _barra_borde(padre: Node3D, tam: Vector3, pos: Vector3, material: Material)
 func _preparar_atmosfera() -> void:
 	var entorno: Environment = ambiente.environment
 	entorno.glow_enabled = true
-	entorno.glow_intensity = 0.25
+	entorno.glow_intensity = 0.3
 	entorno.glow_bloom = 0.0
-	entorno.glow_hdr_threshold = 1.2
+	entorno.glow_hdr_threshold = 0.9
+	entorno.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	entorno.tonemap_white = 6.0
 	entorno.fog_enabled = false
 
 
 func _actualizar_atmosfera(progreso: float) -> void:
 	var entorno: Environment = ambiente.environment
-	entorno.tonemap_exposure = lerpf(1.05, 1.15, progreso)
-	entorno.glow_intensity = lerpf(0.2, 0.35, progreso)
+	entorno.tonemap_exposure = lerpf(1.25, 1.45, progreso)
+	entorno.glow_intensity = lerpf(0.3, 0.5, progreso)
 	if luz_salida != null and not terminado:
 		luz_salida.light_energy = maxf(luz_salida.light_energy, lerpf(0.0, 0.6, smoothstep(0.55, 1.0, progreso)))
 
@@ -398,3 +441,63 @@ func _caja_extremo(padre: Node3D, tam: Vector3, pos: Vector3, material: Material
 	malla.material_override = material
 	padre.add_child(malla)
 	malla.global_position = pos
+
+
+func _crear_rayos_amanecer() -> void:
+	var sombreador: Shader = Shader.new()
+	sombreador.code = SHADER_RAYO_AMANECER
+	var raiz: Node3D = Node3D.new()
+	raiz.name = "RayosAmanecer"
+	add_child(raiz)
+	var direccion: Vector3 = DIRECCION_SOL.normalized()
+	var arriba: float = 4.4
+	var largo: float = (arriba - 0.02) / -direccion.y
+	for i: int in ventanas.size():
+		if i % 2 == 1:
+			continue
+		var x: float = float(ventanas[i]["x"])
+		var mat: ShaderMaterial = ShaderMaterial.new()
+		mat.shader = sombreador
+		var rayo: MeshInstance3D = MeshInstance3D.new()
+		rayo.mesh = _malla_rayo(Vector3(x, arriba, -3.6), direccion * largo, 1.6)
+		rayo.material_override = mat
+		rayo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		raiz.add_child(rayo)
+		var piso_mat: ShaderMaterial = ShaderMaterial.new()
+		piso_mat.shader = sombreador
+		piso_mat.set_shader_parameter("en_piso", true)
+		var mancha: MeshInstance3D = MeshInstance3D.new()
+		var punto: Vector3 = Vector3(x, arriba, -3.6) + direccion * largo
+		var plano: Vector3 = Vector3(direccion.x, 0.0, direccion.z).normalized() * 1.8
+		mancha.mesh = _malla_rayo(Vector3(punto.x, 0.03, punto.z) - plano * 0.55, plano, 1.9)
+		mancha.material_override = piso_mat
+		mancha.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		raiz.add_child(mancha)
+		_rayos.append({"materiales": [mat, piso_mat], "ventana": i, "x": x})
+
+
+func _malla_rayo(inicio: Vector3, recorrido: Vector3, ancho: float) -> ArrayMesh:
+	var lado: Vector3 = Vector3(ancho * 0.5, 0.0, 0.0)
+	var vertices: PackedVector3Array = PackedVector3Array([inicio - lado, inicio + lado, inicio + recorrido + lado, inicio - lado, inicio + recorrido + lado, inicio + recorrido - lado])
+	var uvs: PackedVector2Array = PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)])
+	var datos: Array = []
+	datos.resize(Mesh.ARRAY_MAX)
+	datos[Mesh.ARRAY_VERTEX] = vertices
+	datos[Mesh.ARRAY_TEX_UV] = uvs
+	var malla: ArrayMesh = ArrayMesh.new()
+	malla.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, datos)
+	return malla
+
+
+func _actualizar_rayos() -> void:
+	for r: Dictionary in _rayos:
+		var x: float = float(r["x"])
+		var mezcla: float = float(ventanas[int(r["ventana"])]["mezcla"])
+		var cercania: float = smoothstep(-12.0, 6.0, avance_maximo - x)
+		var intensidad: float = 0.35 * cercania + 0.9 * mezcla
+		var calidez: float = pow(smoothstep(-16.0, FIN_LUZ, x), 2.0) * mezcla
+		var color: Color = RAYO_FRIO.lerp(RAYO_SOL, calidez * 0.6)
+		for m: ShaderMaterial in r["materiales"]:
+			m.set_shader_parameter("intensidad", intensidad)
+			m.set_shader_parameter("color", color)
+			m.set_shader_parameter("tiempo", _tiempo_luz)
