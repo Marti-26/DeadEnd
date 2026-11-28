@@ -19,8 +19,13 @@ shader_type canvas_item;
 uniform sampler2D pantalla : hint_screen_texture, filter_linear;
 uniform float aberracion = 0.0;
 uniform float grano = 0.0;
+uniform float tension = 0.0;
+uniform float latido = 0.0;
 void fragment() {
 	vec2 uv = SCREEN_UV;
+	uv = 0.5 + (uv - 0.5) * (1.0 - latido * tension * 0.008);
+	uv.x += sin(uv.y * 18.0 + TIME * 2.6) * 0.0018 * tension * tension;
+	uv.y += sin(uv.x * 14.0 - TIME * 2.1) * 0.0012 * tension * tension;
 	vec2 dir = uv - 0.5;
 	float borde = dot(dir, dir) * 4.0;
 	vec2 corrimiento = dir * aberracion * borde * 0.018;
@@ -28,6 +33,17 @@ void fragment() {
 	color.r = texture(pantalla, uv + corrimiento).r;
 	color.g = texture(pantalla, uv).g;
 	color.b = texture(pantalla, uv - corrimiento).b;
+	float doble = smoothstep(0.65, 1.0, tension);
+	if (doble > 0.0) {
+		vec2 eco = vec2(0.006 + 0.004 * sin(TIME * 1.7), 0.002) * doble;
+		vec3 fantasma = texture(pantalla, uv + eco).rgb;
+		color = mix(color, fantasma, 0.28 * doble);
+	}
+	float gris = dot(color, vec3(0.299, 0.587, 0.114));
+	color = mix(color, vec3(gris * 1.05, gris * 0.92, gris * 0.92), tension * 0.45);
+	float vineta = smoothstep(0.18, 0.95, length(dir * vec2(1.0, 0.85)) * 1.25);
+	float oscuro = vineta * (tension * 0.6 + latido * tension * 0.3);
+	color = mix(color, vec3(0.12, 0.0, 0.02), clamp(oscuro, 0.0, 0.85));
 	vec2 celda = floor(FRAGCOORD.xy / 2.0);
 	float n = fract(sin(dot(celda + fract(TIME * 7.13) * vec2(91.3, 47.7), vec2(12.9898, 78.233))) * 43758.5453);
 	color += (n - 0.5) * grano;
@@ -47,6 +63,9 @@ var _aura_alcance: float = 3.0
 var _capa: CanvasLayer = null
 var _material_pantalla: ShaderMaterial = null
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _fase_latido: float = 0.0
+var latido: float = 0.0
+var tension: float = 0.0
 
 
 func _ready() -> void:
@@ -278,6 +297,18 @@ func _actualizar_pantalla() -> void:
 	if aberracion_estres and get_tree().get_first_node_in_group(Grupos.JUGADOR) != null:
 		aberracion = smoothstep(70.0, 100.0, Partida.estres) * aberracion_max
 	var grano: float = intensidad_grano if grano_pelicula else 0.0
-	_capa.visible = aberracion > 0.001 or grano > 0.0
+	tension = 0.0
+	if get_tree().get_first_node_in_group(Grupos.JUGADOR) != null:
+		tension = smoothstep(50.0, 100.0, Partida.estres)
+	var pulsaciones: float = lerpf(70.0, 150.0, tension)
+	_fase_latido = fmod(_fase_latido + get_process_delta_time() * pulsaciones / 60.0, 1.0)
+	var golpe: float = exp(-_fase_latido * 14.0)
+	if _fase_latido > 0.2:
+		golpe += 0.6 * exp(-(_fase_latido - 0.2) * 14.0)
+	latido = clampf(golpe, 0.0, 1.0) * tension
+	aberracion += latido * 0.6
+	_capa.visible = aberracion > 0.001 or grano > 0.0 or tension > 0.001
+	_material_pantalla.set_shader_parameter("tension", tension)
+	_material_pantalla.set_shader_parameter("latido", latido / maxf(tension, 0.001) if tension > 0.001 else 0.0)
 	_material_pantalla.set_shader_parameter("aberracion", aberracion)
 	_material_pantalla.set_shader_parameter("grano", grano)

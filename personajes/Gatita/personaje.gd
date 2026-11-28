@@ -55,7 +55,7 @@ const ESTRES_MAX: float = 100.0
 const TASA_ESTRES_OSCURIDAD: float = 5.0
 const TASA_ESTRES_CRIATURA: float = 3.0
 const RADIO_ESTRES_CRIATURA: float = 5.0
-const UMBRAL_ESTRES_VIBRACION: float = 70.0
+const UMBRAL_ESTRES_VIBRACION: float = 55.0
 const RADIO_JADEO: float = 10.0
 
 signal jadeo(posicion: Vector3)
@@ -464,11 +464,13 @@ func _actualizar_vibracion_camara() -> void:
 	if cam == null:
 		return
 	if estres > UMBRAL_ESTRES_VIBRACION:
-		var factor: float = clampf((estres - UMBRAL_ESTRES_VIBRACION) / (ESTRES_MAX - UMBRAL_ESTRES_VIBRACION), 0.15, 1.0)
-		var amplitud: float = lerpf(0.006, 0.025, factor)
-		var s: float = Time.get_ticks_msec() * 0.001
-		cam.h_offset = amplitud * (sin(s * 6.1) + 0.5 * sin(s * 13.7)) / 1.5
-		cam.v_offset = amplitud * (sin(s * 7.3 + 1.7) + 0.5 * sin(s * 11.9)) / 1.5
+		var factor: float = clampf((estres - UMBRAL_ESTRES_VIBRACION) / (ESTRES_MAX - UMBRAL_ESTRES_VIBRACION), 0.0, 1.0)
+		var amplitud: float = lerpf(0.004, 0.05, pow(factor, 1.5))
+		var rapidez: float = lerpf(0.8, 1.8, factor)
+		var s: float = Time.get_ticks_msec() * 0.001 * rapidez
+		var golpe: float = float(Ambiente.get("latido")) if Ambiente.get("latido") != null else 0.0
+		cam.h_offset = amplitud * (sin(s * 6.1) + 0.5 * sin(s * 13.7)) / 1.5 + _rng_vibracion.randf_range(-1.0, 1.0) * amplitud * 0.25 * factor
+		cam.v_offset = amplitud * (sin(s * 7.3 + 1.7) + 0.5 * sin(s * 11.9)) / 1.5 - golpe * 0.035 * factor
 		_camara_vibrando = true
 	elif _camara_vibrando:
 		_detener_vibracion_camara()
