@@ -1,7 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://terminal.gd" id="1_terminal"]
-[ext_resource type="FontFile" path="res://assets/font/ShareTechMono-Regular.ttf" id="2_fuente"]
+[ext_resource type="Script" uid="uid://bjwxkaxpj8ksj" path="res://objetos/terminal.gd" id="1_terminal"]
+[ext_resource type="FontFile" uid="uid://cdufsefxihski" path="res://assets/font/ShareTechMono-Regular.ttf" id="2_fuente"]
+
 
 [sub_resource type="StandardMaterial3D" id="Metal"]
 albedo_color = Color(0.10, 0.12, 0.13, 1)

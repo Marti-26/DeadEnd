@@ -31,7 +31,7 @@ extends Node3D
 		_reconstruir()
 
 const FUENTE: FontFile = preload("res://assets/font/ShareTechMono-Regular.ttf")
-const DESTELLOS: Script = preload("res://destellos.gd")
+const DESTELLOS: Script = preload("res://objetos/destellos.gd")
 const CODIGO_SOMBREADO: String = """
 shader_type spatial;
 uniform sampler2D textura : source_color, filter_linear_mipmap_anisotropic;

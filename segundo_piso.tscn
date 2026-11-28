@@ -9,7 +9,7 @@
 [ext_resource type="Script" uid="uid://bvblnav03id4i" path="res://personajes/Gatita/camara_fija.gd" id="7_camara"]
 [ext_resource type="Script" uid="uid://cjb6fbriprfvw" path="res://salud.gd" id="8_2x1d7"]
 [ext_resource type="Script" uid="uid://cxjnco3eeyjf7" path="res://zona_segura.gd" id="8_sala"]
-[ext_resource type="Script" uid="uid://b2ef24cd2g4vs" path="res://estacion_carga.gd" id="9_carga"]
+[ext_resource type="Script" uid="uid://b2ef24cd2g4vs" path="res://objetos/estacion_carga.gd" id="9_carga"]
 [ext_resource type="AudioStream" uid="uid://dko1vuws25jap" path="res://Sonidos/Jugador/pasos.wav" id="9_rd8g2"]
 [ext_resource type="PackedScene" uid="uid://clixl12f1wg84" path="res://personajes/chico amable/chico_amable.tscn" id="10_chico"]
 [ext_resource type="AudioStream" uid="uid://butc8q385uggq" path="res://Sonidos/Jugador/latidos.wav" id="10_igqbh"]
@@ -24,9 +24,9 @@
 [ext_resource type="AudioStream" uid="uid://b24hk0wedmjao" path="res://Sonidos/Jugador/meow.wav" id="16_bjt1x"]
 [ext_resource type="AudioStream" uid="uid://dw6nrxsaxx3ph" path="res://Sonidos/Ambiente/Ventilador.wav" id="21_nkq4h"]
 [ext_resource type="AudioStream" uid="uid://c666lg5t6mmsq" path="res://Sonidos/Ambiente/Luces.wav" id="22_5do8x"]
-[ext_resource type="Script" uid="uid://4mdf5onjb7ag" path="res://bombillo.gd" id="bombillo_luz"]
+[ext_resource type="Script" uid="uid://4mdf5onjb7ag" path="res://objetos/bombillo.gd" id="bombillo_luz"]
 [ext_resource type="FontFile" uid="uid://cdufsefxihski" path="res://assets/font/ShareTechMono-Regular.ttf" id="fuente_neon"]
-[ext_resource type="PackedScene" path="res://terminal.tscn" id="terminal_extra"]
+[ext_resource type="PackedScene" path="res://objetos/terminal.tscn" id="terminal_extra"]
 
 [sub_resource type="Environment" id="Entorno"]
 background_mode = 1

@@ -52,7 +52,7 @@ const FRASES_CHICO_REPETIDAS: Array[String] = [
 const ESCENA_CHICO: PackedScene = preload("res://personajes/chico amable/chico_amable.tscn")
 const DESFASE_COPIA: float = 40.0
 const AMARILLO: Color = Color(1.0, 0.84, 0.2)
-const POSTER_PARED: Script = preload("res://poster_pared.gd")
+const POSTER_PARED: Script = preload("res://objetos/poster_pared.gd")
 const SEPARACION_GUIA: float = 1.1
 const SHADER_GUIA: String = """
 shader_type spatial;
