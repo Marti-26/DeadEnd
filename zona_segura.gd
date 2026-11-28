@@ -294,7 +294,7 @@ func _visitante(p: Node3D, nombre: String, rutas: Array[String], pies: Vector3, 
 	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	sprite.position = pies + Vector3(0, (abajo - alto_imagen * 0.5) * tamano_pixel, 0)
 	if not Engine.is_editor_hint():
-		var guion: Script = load("res://npc_pasajero.gd") as Script
+		var guion: Script = load("res://personajes/npc/npc_pasajero.gd") as Script
 		if guion != null:
 			sprite.set_script(guion)
 			sprite.set("nombre_dialogo", nombre_dialogo)
@@ -316,7 +316,7 @@ func _visitante(p: Node3D, nombre: String, rutas: Array[String], pies: Vector3, 
 	if pies.y < 0.1:
 		var sombra: Node3D = Node3D.new()
 		sombra.name = "Sombra_" + nombre
-		sombra.set_script(load("res://sombra_pies.gd"))
+		sombra.set_script(load("res://personajes/Gatita/sombra_pies.gd"))
 		sombra.set("tamano", Vector2(alto * 0.46, alto * 0.24))
 		sombra.position = pies
 		p.add_child(sombra)

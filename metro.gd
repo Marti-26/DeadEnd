@@ -710,7 +710,7 @@ func _sentar(p: Node3D, nombre: String, ruta: String, x: float, alto: float, alt
 	pasajero.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	pasajero.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	pasajero.position = Vector3(x, 0.45 + (alto_imagen * 0.5 - margen) * tamano_pixel, -1.12)
-	var guion: Script = load("res://npc_pasajero.gd") as Script
+	var guion: Script = load("res://personajes/npc/npc_pasajero.gd") as Script
 	if guion != null:
 		pasajero.set_script(guion)
 		pasajero.set("nombre_dialogo", nombre_dialogo)

@@ -1,14 +1,15 @@
 [gd_scene format=3 uid="uid://clixl12f1wg84"]
 
-[ext_resource type="Script" uid="uid://841mhttusjtm" path="res://chico_amable.gd" id="1_amable"]
-[ext_resource type="Texture2D" path="res://assets/chico amable/chico_amable_idle_frente_1.png" id="chico_idle_1"]
-[ext_resource type="Texture2D" path="res://assets/chico amable/chico_amable_idle_frente_2.png" id="chico_idle_2"]
-[ext_resource type="Texture2D" path="res://assets/chico amable/chico_amable_confundido_frente_1.png" id="chico_confundido_1"]
-[ext_resource type="Texture2D" path="res://assets/chico amable/chico_amable_confundido_frente_2.png" id="chico_confundido_2"]
-[ext_resource type="Texture2D" path="res://assets/chico amable/chico_amable_entusiasmado_frente_1.png" id="chico_entusiasmado_1"]
-[ext_resource type="Texture2D" path="res://assets/chico amable/chico_amable_entusiasmado_frente_2.png" id="chico_entusiasmado_2"]
+[ext_resource type="Script" uid="uid://841mhttusjtm" path="res://personajes/chico amable/chico_amable.gd" id="1_amable"]
+[ext_resource type="Texture2D" uid="uid://2q826y2u5tri" path="res://assets/chico amable/chico_amable_idle_frente_1.png" id="chico_idle_1"]
+[ext_resource type="Texture2D" uid="uid://du8ej6l0o2ce3" path="res://assets/chico amable/chico_amable_idle_frente_2.png" id="chico_idle_2"]
+[ext_resource type="Texture2D" uid="uid://6a6ot657h3sw" path="res://assets/chico amable/chico_amable_confundido_frente_1.png" id="chico_confundido_1"]
+[ext_resource type="Texture2D" uid="uid://dod061kp0qs5t" path="res://assets/chico amable/chico_amable_confundido_frente_2.png" id="chico_confundido_2"]
+[ext_resource type="Texture2D" uid="uid://yutkbw43sxan" path="res://assets/chico amable/chico_amable_entusiasmado_frente_1.png" id="chico_entusiasmado_1"]
+[ext_resource type="Texture2D" uid="uid://p7kj2wxp4462" path="res://assets/chico amable/chico_amable_entusiasmado_frente_2.png" id="chico_entusiasmado_2"]
 [ext_resource type="Script" uid="uid://cjb6fbriprfvw" path="res://salud.gd" id="3_3near"]
-[ext_resource type="Script" path="res://sombra_pies.gd" id="sombra_pies"]
+[ext_resource type="Script" uid="uid://c1k5r6vr7x3vc" path="res://personajes/Gatita/sombra_pies.gd" id="sombra_pies"]
+
 
 [sub_resource type="CapsuleShape3D" id="CapsulaChico"]
 radius = 0.45

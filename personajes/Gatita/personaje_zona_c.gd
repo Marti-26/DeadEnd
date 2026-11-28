@@ -1,6 +1,6 @@
-extends "res://personaje.gd"
+extends "res://personajes/Gatita/personaje.gd"
 
-const SombraPies = preload("res://sombra_pies.gd")
+const SombraPies = preload("res://personajes/Gatita/sombra_pies.gd")
 
 @export var escaleras: Node3D
 

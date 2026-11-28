@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://bx06a41dsc2ba"]
 
 [ext_resource type="Shader" uid="uid://f3mgq7yukk58" path="res://zona_b/ladrillo.gdshader" id="1_q4wug"]
-[ext_resource type="Script" uid="uid://bvblnav03id4i" path="res://camara_fija.gd" id="20_yfmon"]
+[ext_resource type="Script" uid="uid://bvblnav03id4i" path="res://personajes/Gatita/camara_fija.gd" id="20_yfmon"]
 [ext_resource type="PackedScene" path="res://assets/expendedoras/expendedora_expreso.tscn" id="exp_expreso"]
 [ext_resource type="PackedScene" path="res://assets/expendedoras/expendedora_pociones.tscn" id="exp_pociones"]
-[ext_resource type="Script" uid="uid://1jydpg4suwgi" path="res://personaje_zona_c.gd" id="ZC_6_r0ps7"]
-[ext_resource type="PackedScene" uid="uid://j5agalseuliu" path="res://gatita.tscn" id="ZC_7_61dqb"]
+[ext_resource type="Script" uid="uid://1jydpg4suwgi" path="res://personajes/Gatita/personaje_zona_c.gd" id="ZC_6_r0ps7"]
+[ext_resource type="PackedScene" uid="uid://j5agalseuliu" path="res://personajes/Gatita/gatita.tscn" id="ZC_7_61dqb"]
 [ext_resource type="Script" uid="uid://bh2bylh8kjoo8" path="res://dash.gd" id="ZC_9_dash"]
 [ext_resource type="Script" uid="uid://cqv5bh23wl3n3" path="res://interactuar.gd" id="ZC_10_inter"]
 [ext_resource type="Script" uid="uid://cjb6fbriprfvw" path="res://salud.gd" id="ZC_11_dnf35"]
@@ -36,6 +36,7 @@
 [ext_resource type="Script" uid="uid://b56ntbuf7spsx" path="res://salida.gd" id="ZC_salida"]
 [ext_resource type="PackedScene" path="res://zona_c/senalizacion_anden.tscn" id="ZC_senalizacion"]
 [ext_resource type="PackedScene" path="res://zona_c/torniquete_anden.tscn" id="ZC_torniquete"]
+
 
 [sub_resource type="BoxShape3D" id="ZC_SueloContinuo"]
 size = Vector3(80, 0.4, 9.8)

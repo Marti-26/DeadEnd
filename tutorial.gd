@@ -49,7 +49,7 @@ const FRASES_CHICO_REPETIDAS: Array[String] = [
 	"Cuídate, ¿sí? Sería una pena que alguien más te encontrara primero.",
 	"Qué suerte que fui yo quien te encontró...",
 ]
-const ESCENA_CHICO: PackedScene = preload("res://chico_amable.tscn")
+const ESCENA_CHICO: PackedScene = preload("res://personajes/chico amable/chico_amable.tscn")
 const DESFASE_COPIA: float = 40.0
 const AMARILLO: Color = Color(1.0, 0.84, 0.2)
 const POSTER_PARED: Script = preload("res://poster_pared.gd")

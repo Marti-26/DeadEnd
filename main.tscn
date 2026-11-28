@@ -1,11 +1,12 @@
 [gd_scene format=3 uid="uid://c73cyx7231cao"]
 
 [ext_resource type="Script" uid="uid://besctsa54kr7b" path="res://intro_vagon.gd" id="1_intro"]
-[ext_resource type="PackedScene" uid="uid://j5agalseuliu" path="res://gatita.tscn" id="2_gatita"]
+[ext_resource type="PackedScene" uid="uid://j5agalseuliu" path="res://personajes/Gatita/gatita.tscn" id="2_gatita"]
 [ext_resource type="AudioStream" uid="uid://bx0tlax5luvo4" path="res://Sonidos/Metro/Viaje.wav" id="3_viaje"]
 [ext_resource type="AudioStream" uid="uid://bxhjxnadl1anh" path="res://Sonidos/Metro/Llegadaysalida.wav" id="4_llegada"]
 [ext_resource type="AudioStream" uid="uid://bgrvv462dtje2" path="res://Sonidos/Metro/Puertas.wav" id="5_puertas"]
 [ext_resource type="AudioStream" uid="uid://c6xn87qsspf2s" path="res://Sonidos/Jugador/meow2.mp3" id="6_meow"]
+
 
 [sub_resource type="Environment" id="Environment_Intro"]
 background_mode = 1
