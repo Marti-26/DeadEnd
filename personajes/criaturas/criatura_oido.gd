@@ -10,6 +10,8 @@ enum Estado { EN_PUESTO, INVESTIGAR, MIRAR, VOLVER }
 @export var radio_audicion: float = 8.0   # u, lo máximo que oye: llega al dash en todas las estaciones
 @export var tiempo_max_investigar: float = 8.0
 @export var nombre_dialogo: String = "???"
+@export var tiempo_dormido: float = 9.0
+@export var tiempo_despierto: float = 3.5
 @export var radio_hablar: float = 10.0
 @export var pausa_hablar: Vector2 = Vector2(4.0, 7.0)
 @export var duracion_frase: float = 3.0
@@ -33,6 +35,7 @@ enum Estado { EN_PUESTO, INVESTIGAR, MIRAR, VOLVER }
 var estado: Estado = Estado.EN_PUESTO
 var _espera_hablar: float = 0.0
 var _ultima_frase: int = -1
+var _ciclo_puesto: float = 0.0
 var ruido_en: Vector3 = Vector3.ZERO
 # Sprites: idle y alerta van 1 2 3 2 en bucle (1 2 3 2 1 2 3...), sin saltos.
 # Caminar tiene dos lados; el eje X del mundo es izquierda/derecha en pantalla.
@@ -57,6 +60,7 @@ func _physics_process(delta: float) -> void:
 		cambiar_a(nuevo)
 	match estado:
 		Estado.EN_PUESTO:
+			_ciclo_puesto += delta
 			frenar()
 		Estado.INVESTIGAR:
 			ir_a(ruido_en)
@@ -99,6 +103,8 @@ func decidir():
 
 func cambiar_a(nuevo):
 	estado = nuevo
+	if estado == Estado.EN_PUESTO:
+		_ciclo_puesto = 0.0
 	print(name, " -> ", Estado.keys()[estado], " cuadro ",
 		Engine.get_physics_frames(), " en ",
 		global_position.snappedf(0.01))
@@ -158,7 +164,17 @@ func frenar():
 	velocity.x = 0.0
 	velocity.z = 0.0
 	# Quieta buscando al jugador -> alerta; en su puesto -> idle.
-	animar("alerta" if estado == Estado.MIRAR else "idle")
+	if estado == Estado.MIRAR:
+		animar("alerta")
+	elif estado == Estado.EN_PUESTO:
+		animar(_animacion_en_puesto())
+	else:
+		animar("idle")
+
+
+func _animacion_en_puesto() -> String:
+	var periodo: float = maxf(tiempo_dormido + tiempo_despierto, 0.1)
+	return "dormir" if fmod(_ciclo_puesto, periodo) < tiempo_dormido else "idle"
 
 
 # Usa la animación pedida si existe; si no, se queda en idle.
