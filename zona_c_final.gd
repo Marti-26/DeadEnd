@@ -26,10 +26,11 @@ const VENTANA_DORADA: Color = Color(0.8, 0.91, 0.97)
 const LUZ_VENTANA: Color = Color(0.82, 0.93, 1.0)
 const PARTELUZ_DORADO: Color = Color(0.22, 0.29, 0.33)
 const AMBIENTE_INICIO: Color = Color(0.35, 0.5, 0.62)
-const AMBIENTE_FIN: Color = Color(0.6, 0.76, 0.88)
+const AMBIENTE_FIN: Color = Color(0.86, 0.84, 0.76)
 const LUZ_FRIA: Color = Color(0.72, 0.85, 1.0)
 const RAYO_FRIO: Color = Color(0.72, 0.88, 1.0)
-const RAYO_SOL: Color = Color(1.0, 0.86, 0.62)
+const RAYO_SOL: Color = Color(1.0, 0.84, 0.55)
+const LUZ_SOLEADA: Color = Color(1.0, 0.87, 0.66)
 const DIRECCION_SOL: Vector3 = Vector3(0.32, -0.78, 0.54)
 const SHADER_RAYO_AMANECER: String = """
 shader_type spatial;
@@ -104,6 +105,7 @@ func _ready() -> void:
 	Partida.estres = 0.0
 	_ocultar_indicadores_hud.call_deferred()
 	_completar_muro()
+	_quitar_pasajeros_de_pie()
 	_cerrar_extremo_izquierdo()
 	_limitar_camara()
 	_distribuir_anden()
@@ -161,7 +163,7 @@ func _process(delta: float) -> void:
 	_actualizar_audio_anden()
 	var progreso: float = smoothstep(INICIO_LUZ, FIN_LUZ, avance_maximo)
 
-	ambiente.environment.ambient_light_energy = lerpf(0.08, 0.45, progreso)
+	ambiente.environment.ambient_light_energy = lerpf(0.08, 0.55, progreso)
 	ambiente.environment.ambient_light_color = AMBIENTE_INICIO.lerp(AMBIENTE_FIN, progreso)
 	_tiempo_luz += delta
 	_actualizar_atmosfera(progreso)
@@ -172,6 +174,8 @@ func _process(delta: float) -> void:
 		var intensidad: float = lerpf(0.65, 1.3, progreso)
 		var respiro: float = 1.0 - 0.035 * (1.0 - progreso) * (0.5 + 0.5 * sin(_tiempo_luz * 1.3 + luz.global_position.x))
 		var objetivo: float = energias[luz] * cercania * intensidad * respiro
+		var sol: float = smoothstep(4.0, FIN_LUZ, luz.global_position.x) * progreso
+		luz.light_color = LUZ_FRIA.lerp(LUZ_SOLEADA, sol)
 		luz.light_energy = move_toward(luz.light_energy, objetivo, delta * 2.5)
 
 	for baldosa in baldosas:
@@ -200,6 +204,7 @@ func _process(delta: float) -> void:
 		var material: StandardMaterial3D = ventana["material"]
 		material.albedo_color = ventana["inicial"].lerp(VENTANA_DORADA, ventana["mezcla"])
 		material.emission_energy_multiplier = 0.9 * ventana["mezcla"]
+		material.emission = LUZ_VENTANA.lerp(LUZ_SOLEADA, smoothstep(6.0, FIN_LUZ, float(ventana["x"])) * ventana["mezcla"])
 
 	for parteluz in parteluces:
 		var tramo: float = smoothstep(-16.0, FIN_LUZ, parteluz["x"])
@@ -341,7 +346,7 @@ func _preparar_atmosfera() -> void:
 
 func _actualizar_atmosfera(progreso: float) -> void:
 	var entorno: Environment = ambiente.environment
-	entorno.tonemap_exposure = lerpf(1.25, 1.45, progreso)
+	entorno.tonemap_exposure = lerpf(1.25, 1.6, progreso)
 	entorno.glow_intensity = lerpf(0.3, 0.5, progreso)
 	if luz_salida != null and not terminado:
 		luz_salida.light_energy = maxf(luz_salida.light_energy, lerpf(0.0, 0.6, smoothstep(0.55, 1.0, progreso)))
@@ -494,10 +499,19 @@ func _actualizar_rayos() -> void:
 		var x: float = float(r["x"])
 		var mezcla: float = float(ventanas[int(r["ventana"])]["mezcla"])
 		var cercania: float = smoothstep(-12.0, 6.0, avance_maximo - x)
-		var intensidad: float = 0.35 * cercania + 0.9 * mezcla
-		var calidez: float = pow(smoothstep(-16.0, FIN_LUZ, x), 2.0) * mezcla
-		var color: Color = RAYO_FRIO.lerp(RAYO_SOL, calidez * 0.6)
+		var calidez: float = smoothstep(-4.0, FIN_LUZ, x) * mezcla
+		var intensidad: float = 0.35 * cercania + (0.9 + 0.5 * calidez) * mezcla
+		var color: Color = RAYO_FRIO.lerp(RAYO_SOL, calidez * 0.9)
 		for m: ShaderMaterial in r["materiales"]:
 			m.set_shader_parameter("intensidad", intensidad)
 			m.set_shader_parameter("color", color)
 			m.set_shader_parameter("tiempo", _tiempo_luz)
+
+
+func _quitar_pasajeros_de_pie() -> void:
+	var grupo: Node = estacion.get_node_or_null("NpcEsperandoMetro")
+	if grupo == null:
+		return
+	for hijo: Node in grupo.get_children():
+		if hijo is Sprite3D:
+			hijo.queue_free()
