@@ -30,9 +30,13 @@ var _ultima_distancia: float = INF
 @onready var sprite: AnimatedSprite3D = $Sprite
 @onready var sonido_criatura: AudioStreamPlayer3D = $SonidoCriatura
 @onready var exclamacion: Label3D = get_node_or_null("Exclamacion") as Label3D
+var _senal: SenalAlerta = null
 
 
 func _ready() -> void:
+	_senal = SenalAlerta.new()
+	add_child(_senal)
+	_senal.configurar(sprite, exclamacion.position.y if exclamacion != null else 4.4)
 	super._ready()
 	orientacion_inicial = basis
 	if sprite != null:
@@ -51,6 +55,10 @@ func _physics_process(delta: float) -> void:
 			tiempo_visto += delta
 		else:
 			tiempo_visto = 0.0
+		if _senal != null:
+			_senal.sospecha(tiempo_visto / maxf(tiempo_detectar, 0.01))
+	elif _senal != null:
+		_senal.sospecha(0.0)
 
 	var nuevo: Estado = decidir()
 	if nuevo != estado:
@@ -156,6 +164,8 @@ func cambiar_a(nuevo: Estado) -> void:
 		Estado.VOLVER
 	]:
 		emitir_evento()
+		if _senal != null:
+			_senal.alertar()
 
 		if sonido_criatura != null:
 			sonido_criatura.play()
@@ -180,7 +190,14 @@ func cambiar_a(nuevo: Estado) -> void:
 
 func mostrar_alerta(activa: bool) -> void:
 	if exclamacion != null:
-		exclamacion.visible = activa
+		exclamacion.visible = false
+	if _senal != null:
+		if activa:
+			_senal.modo("!")
+		elif estado == Estado.BUSCAR:
+			_senal.modo("?")
+		else:
+			_senal.modo("")
 
 
 func la_ve(radio: float, usar_angulo: bool = true) -> bool:
