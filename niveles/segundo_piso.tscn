@@ -1,0 +1,347 @@
+[gd_scene format=3 uid="uid://b5vw0pbkdjanw"]
+
+[ext_resource type="Script" uid="uid://cxjnco3eeyjf7" path="res://niveles/zona_segura.gd" id="1_paofu"]
+[ext_resource type="Script" uid="uid://bj0372xnq02wk" path="res://personajes/Gatita/personaje.gd" id="2_snug6"]
+[ext_resource type="PackedScene" uid="uid://j5agalseuliu" path="res://personajes/Gatita/gatita.tscn" id="3_io4ey"]
+[ext_resource type="Script" uid="uid://bh2bylh8kjoo8" path="res://mecanicas/dash.gd" id="4_qcwi2"]
+[ext_resource type="Script" uid="uid://cqv5bh23wl3n3" path="res://mecanicas/interactuar.gd" id="5_li24r"]
+[ext_resource type="Script" uid="uid://bh3ei7hjfvyk5" path="res://mecanicas/ruido.gd" id="6_7wtla"]
+[ext_resource type="Script" uid="uid://6l6v2g14wi" path="res://mecanicas/esconderse.gd" id="7_mlnh4"]
+[ext_resource type="Script" uid="uid://cjb6fbriprfvw" path="res://mecanicas/salud.gd" id="8_ijoqr"]
+[ext_resource type="AudioStream" uid="uid://dko1vuws25jap" path="res://Sonidos/Jugador/pasos.wav" id="9_gvgpu"]
+[ext_resource type="AudioStream" uid="uid://butc8q385uggq" path="res://Sonidos/Jugador/latidos.wav" id="10_yifmd"]
+[ext_resource type="AudioStream" uid="uid://c51ft5btj10h4" path="res://Sonidos/Jugador/respircion.wav" id="11_7mudl"]
+[ext_resource type="AudioStream" uid="uid://brrvnuha2x01g" path="res://Sonidos/Efectos/audio1.wav" id="12_6m142"]
+[ext_resource type="AudioStream" uid="uid://bkiffdughthbl" path="res://Sonidos/Efectos/linterna.wav" id="13_oa7xj"]
+[ext_resource type="AudioStream" uid="uid://xesjpdslfwad" path="res://Sonidos/Efectos/Celular.mp3" id="14_67o5q"]
+[ext_resource type="AudioStream" uid="uid://c6xn87qsspf2s" path="res://Sonidos/Jugador/meow2.mp3" id="15_8y4mi"]
+[ext_resource type="AudioStream" uid="uid://b24hk0wedmjao" path="res://Sonidos/Jugador/meow.wav" id="16_dekms"]
+[ext_resource type="Script" uid="uid://bvblnav03id4i" path="res://personajes/Gatita/camara_fija.gd" id="17_euj3k"]
+[ext_resource type="Script" uid="uid://b2ef24cd2g4vs" path="res://objetos/estacion_carga.gd" id="18_3fkjv"]
+[ext_resource type="FontFile" uid="uid://cdufsefxihski" path="res://assets/font/ShareTechMono-Regular.ttf" id="19_6w7n8"]
+[ext_resource type="AudioStream" uid="uid://fx0giaqm2n3s" path="res://Sonidos/Efectos/recarga.wav" id="20_vdojq"]
+[ext_resource type="Script" uid="uid://chlx4hyqucufu" path="res://niveles/llegada.gd" id="21_paofu"]
+[ext_resource type="Script" uid="uid://cmaoevvcsdw4y" path="res://mecanicas/puerta_escena.gd" id="22_xrkva"]
+[ext_resource type="PackedScene" uid="uid://clixl12f1wg84" path="res://personajes/chico amable/chico_amable.tscn" id="23_m810l"]
+[ext_resource type="Script" uid="uid://4mdf5onjb7ag" path="res://objetos/bombillo.gd" id="24_n16a6"]
+[ext_resource type="AudioStream" uid="uid://c666lg5t6mmsq" path="res://Sonidos/Ambiente/Luces.wav" id="25_lum6r"]
+[ext_resource type="AudioStream" uid="uid://dw6nrxsaxx3ph" path="res://Sonidos/Ambiente/Ventilador.wav" id="26_e45c1"]
+[ext_resource type="PackedScene" path="res://objetos/terminal.tscn" id="27_nhop7"]
+
+[sub_resource type="Environment" id="Entorno"]
+background_mode = 1
+background_color = Color(0.01, 0.012, 0.03, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.06, 0.07, 0.16, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 2
+glow_enabled = true
+glow_levels/2 = 1.0
+glow_levels/3 = 1.0
+glow_levels/4 = 1.0
+glow_levels/5 = 1.0
+glow_levels/6 = 1.0
+glow_intensity = 1.0
+glow_strength = 1.1
+glow_bloom = 0.03
+glow_hdr_threshold = 0.8
+fog_enabled = true
+fog_light_color = Color(0.05, 0.06, 0.14, 1)
+fog_density = 0.006
+adjustment_enabled = true
+adjustment_contrast = 1.2
+adjustment_saturation = 1.2
+
+[sub_resource type="CapsuleShape3D" id="Capsula"]
+radius = 0.35
+height = 1.75
+
+[sub_resource type="BoxMesh" id="CuerpoCarga"]
+size = Vector3(1.4, 1.7, 0.6)
+
+[sub_resource type="StandardMaterial3D" id="MatCuerpoCarga"]
+albedo_color = Color(0.2, 0.33, 0.35, 1)
+metallic = 0.3
+roughness = 0.4
+
+[sub_resource type="BoxShape3D" id="FormaCarga"]
+size = Vector3(1.4, 1.7, 0.6)
+
+[sub_resource type="BoxMesh" id="PantallaCarga"]
+size = Vector3(1, 0.35, 0.03)
+
+[sub_resource type="StandardMaterial3D" id="MatPantallaCarga"]
+albedo_color = Color(0.05, 0.08, 0.08, 1)
+emission_enabled = true
+emission = Color(0.45, 1, 0.75, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="BoxMesh" id="Casillero"]
+size = Vector3(0.38, 0.26, 0.03)
+
+[sub_resource type="StandardMaterial3D" id="MatCasillero"]
+albedo_color = Color(0.85, 0.88, 0.9, 1)
+metallic = 0.6
+roughness = 0.3
+
+[sub_resource type="BoxMesh" id="LuzCasillero"]
+size = Vector3(0.05, 0.05, 0.02)
+
+[sub_resource type="StandardMaterial3D" id="MatLuzCasillero"]
+albedo_color = Color(1, 0.42, 0.7, 1)
+emission_enabled = true
+emission = Color(1, 0.42, 0.7, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="BoxShape3D" id="FormaBajada"]
+size = Vector3(2.9, 2, 2.6)
+
+[node name="SegundoPiso" type="Node3D" unique_id=352055503]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=441203886]
+environment = SubResource("Entorno")
+
+[node name="LuzLuna" type="DirectionalLight3D" parent="." unique_id=1176702490]
+transform = Transform3D(0.906308, -0.346189, 0.242404, 0, 0.573576, 0.819152, -0.422618, -0.742404, 0.519837, 0, 8, 0)
+light_color = Color(0.55, 0.62, 0.95, 1)
+light_energy = 0.12
+shadow_enabled = true
+
+[node name="Decorado" type="Node3D" parent="." unique_id=1241099992]
+script = ExtResource("1_paofu")
+
+[node name="Personaje" type="CharacterBody3D" parent="." unique_id=1065140557 node_paths=PackedStringArray("camara") groups=["jugador"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.05, 0.6)
+script = ExtResource("2_snug6")
+camara = NodePath("../Camara")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Personaje" unique_id=930905360]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
+shape = SubResource("Capsula")
+
+[node name="Sprite" parent="Personaje" unique_id=1513931002 instance=ExtResource("3_io4ey")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, 0)
+
+[node name="Dash" type="Node" parent="Personaje" unique_id=484960637]
+script = ExtResource("4_qcwi2")
+
+[node name="Interactuar" type="Node" parent="Personaje" unique_id=1711827190]
+script = ExtResource("5_li24r")
+
+[node name="Ruido" type="Node" parent="Personaje" unique_id=1154326684]
+script = ExtResource("6_7wtla")
+radio = 4.0
+
+[node name="Esconderse" type="Node" parent="Personaje" unique_id=2068702515]
+script = ExtResource("7_mlnh4")
+
+[node name="Salud" type="Node" parent="Personaje" unique_id=102925287]
+script = ExtResource("8_ijoqr")
+
+[node name="Pasos" type="AudioStreamPlayer3D" parent="Personaje" unique_id=756395909]
+stream = ExtResource("9_gvgpu")
+attenuation_model = 3
+volume_db = 6.9
+unit_size = 20.0
+max_db = 0.0
+bus = &"Juego"
+
+[node name="Latidos" type="AudioStreamPlayer" parent="Personaje" unique_id=1588640498]
+stream = ExtResource("10_yifmd")
+volume_db = -15.0
+bus = &"Juego"
+
+[node name="Respiracion" type="AudioStreamPlayer" parent="Personaje" unique_id=310992945]
+stream = ExtResource("11_7mudl")
+volume_db = -15.0
+bus = &"Juego"
+
+[node name="MusicaAudifonos" type="AudioStreamPlayer" parent="Personaje" unique_id=1547369580]
+stream = ExtResource("12_6m142")
+volume_db = -5.0
+bus = &"MusicaAudifonos"
+
+[node name="Linterna" type="AudioStreamPlayer" parent="Personaje" unique_id=1856551513]
+stream = ExtResource("13_oa7xj")
+
+[node name="Celular" type="AudioStreamPlayer" parent="Personaje" unique_id=1249809312]
+stream = ExtResource("14_67o5q")
+bus = &"Juego"
+
+[node name="MeowEsconderse" type="AudioStreamPlayer" parent="Personaje" unique_id=379417719]
+stream = ExtResource("15_8y4mi")
+volume_db = -8.0
+bus = &"Juego"
+
+[node name="MeowDash" type="AudioStreamPlayer" parent="Personaje" unique_id=607751577]
+stream = ExtResource("16_dekms")
+volume_db = -3.0
+bus = &"Juego"
+
+[node name="Camara" type="Camera3D" parent="." unique_id=767412451 node_paths=PackedStringArray("objetivo")]
+transform = Transform3D(1, 0, 0, 0, 0.76604444, 0.6427876, 0, -0.6427876, 0.76604444, -5.2, 14.141328, 16.052977)
+projection = 1
+current = true
+size = 11.0
+script = ExtResource("17_euj3k")
+objetivo = NodePath("../Personaje")
+limite_x = 5.2
+limite_z = Vector2(-1.2, 2.5)
+
+[node name="EstacionCarga" type="StaticBody3D" parent="." unique_id=943757498 node_paths=PackedStringArray("pantalla", "aviso")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1141202, 0, -3.6)
+script = ExtResource("18_3fkjv")
+pantalla = NodePath("Pantalla")
+aviso = NodePath("Aviso")
+
+[node name="Cuerpo" type="MeshInstance3D" parent="EstacionCarga" unique_id=725457720]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+mesh = SubResource("CuerpoCarga")
+surface_material_override/0 = SubResource("MatCuerpoCarga")
+
+[node name="Forma" type="CollisionShape3D" parent="EstacionCarga" unique_id=1315208227]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("FormaCarga")
+
+[node name="Pantalla" type="MeshInstance3D" parent="EstacionCarga" unique_id=1945826755]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0.31)
+mesh = SubResource("PantallaCarga")
+surface_material_override/0 = SubResource("MatPantallaCarga")
+
+[node name="Casillero0" type="MeshInstance3D" parent="EstacionCarga" unique_id=1234799120]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 0.45, 0.31)
+mesh = SubResource("Casillero")
+surface_material_override/0 = SubResource("MatCasillero")
+
+[node name="Piloto0" type="MeshInstance3D" parent="EstacionCarga" unique_id=1043541719]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.29, 0.53, 0.33)
+mesh = SubResource("LuzCasillero")
+surface_material_override/0 = SubResource("MatLuzCasillero")
+
+[node name="Casillero1" type="MeshInstance3D" parent="EstacionCarga" unique_id=1689389066]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0.31)
+mesh = SubResource("Casillero")
+surface_material_override/0 = SubResource("MatCasillero")
+
+[node name="Piloto1" type="MeshInstance3D" parent="EstacionCarga" unique_id=363471977]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 0.53, 0.33)
+mesh = SubResource("LuzCasillero")
+surface_material_override/0 = SubResource("MatLuzCasillero")
+
+[node name="Casillero2" type="MeshInstance3D" parent="EstacionCarga" unique_id=1736708829]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0.45, 0.31)
+mesh = SubResource("Casillero")
+surface_material_override/0 = SubResource("MatCasillero")
+
+[node name="Piloto2" type="MeshInstance3D" parent="EstacionCarga" unique_id=981781912]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.53, 0.33)
+mesh = SubResource("LuzCasillero")
+surface_material_override/0 = SubResource("MatLuzCasillero")
+
+[node name="Casillero3" type="MeshInstance3D" parent="EstacionCarga" unique_id=1980679383]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 0.79, 0.31)
+mesh = SubResource("Casillero")
+surface_material_override/0 = SubResource("MatCasillero")
+
+[node name="Piloto3" type="MeshInstance3D" parent="EstacionCarga" unique_id=1103022457]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.29, 0.87, 0.33)
+mesh = SubResource("LuzCasillero")
+surface_material_override/0 = SubResource("MatLuzCasillero")
+
+[node name="Casillero4" type="MeshInstance3D" parent="EstacionCarga" unique_id=1029721087]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.79, 0.31)
+mesh = SubResource("Casillero")
+surface_material_override/0 = SubResource("MatCasillero")
+
+[node name="Piloto4" type="MeshInstance3D" parent="EstacionCarga" unique_id=2101719176]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 0.87, 0.33)
+mesh = SubResource("LuzCasillero")
+surface_material_override/0 = SubResource("MatLuzCasillero")
+
+[node name="Casillero5" type="MeshInstance3D" parent="EstacionCarga" unique_id=632701529]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0.79, 0.31)
+mesh = SubResource("Casillero")
+surface_material_override/0 = SubResource("MatCasillero")
+
+[node name="Piloto5" type="MeshInstance3D" parent="EstacionCarga" unique_id=1671938626]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.87, 0.33)
+mesh = SubResource("LuzCasillero")
+surface_material_override/0 = SubResource("MatLuzCasillero")
+
+[node name="Rotulo" type="Label3D" parent="EstacionCarga" unique_id=129085769]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.04831171, 2.135015, 0.31999993)
+pixel_size = 0.006
+modulate = Color(0.6, 1.6, 1.15, 1)
+outline_modulate = Color(0, 0.1, 0.07, 1)
+text = "C4rg4 
+d3 c3lul4r3$
+"
+font = ExtResource("19_6w7n8")
+font_size = 48
+outline_size = 8
+
+[node name="Aviso" type="Label3D" parent="EstacionCarga" unique_id=1737835963]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0.6)
+visible = false
+pixel_size = 0.006
+billboard = 1
+no_depth_test = true
+modulate = Color(1.5, 1.7, 1.8, 1)
+outline_modulate = Color(0, 0.12, 0.18, 1)
+text = "GUARDADO"
+font = ExtResource("19_6w7n8")
+font_size = 56
+
+[node name="Luz" type="OmniLight3D" parent="EstacionCarga" unique_id=728851988]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0.8)
+light_color = Color(0.45, 1, 0.75, 1)
+light_energy = 1.2
+omni_range = 3.0
+
+[node name="SonidoRecarga" type="AudioStreamPlayer3D" parent="EstacionCarga" unique_id=774301069]
+stream = ExtResource("20_vdojq")
+bus = &"Juego"
+
+[node name="PuntoGuardado" type="Marker3D" parent="." unique_id=290221043]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.1, -2.4)
+script = ExtResource("21_paofu")
+
+[node name="DesdeEstacion" type="Marker3D" parent="." unique_id=667132082]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.1, 0.6)
+script = ExtResource("21_paofu")
+
+[node name="Bajada" type="Area3D" parent="." unique_id=472942472]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -0.5, 3.3)
+collision_layer = 0
+script = ExtResource("22_xrkva")
+destino = "res://niveles/zona_b.tscn"
+llegada = "DesdeSegundoPiso"
+
+[node name="Forma" type="CollisionShape3D" parent="Bajada" unique_id=1238600523]
+shape = SubResource("FormaBajada")
+
+[node name="ChicoAmable" parent="." unique_id=2109638705 node_paths=PackedStringArray("senalar") instance=ExtResource("23_m810l")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 0.8)
+senalar = NodePath("../EstacionCarga")
+
+[node name="Bombillo" type="Node3D" parent="ChicoAmable" unique_id=536134219]
+script = ExtResource("24_n16a6")
+color = Color(0.4, 0.6, 1, 1)
+alcance = 4.0
+separacion = Vector3(0.6, 2.8, 0.45)
+
+[node name="LucesAmbiente" type="AudioStreamPlayer" parent="." unique_id=1845625369]
+stream = ExtResource("25_lum6r")
+volume_db = -24.0
+autoplay = true
+bus = &"Juego"
+
+[node name="VentilacionAmbiente" type="AudioStreamPlayer" parent="." unique_id=1286282514]
+stream = ExtResource("26_e45c1")
+volume_db = -22.0
+autoplay = true
+bus = &"Juego"
+
+[node name="Punto activación 2" parent="." unique_id=1786136657 instance=ExtResource("27_nhop7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.3, 1.28, -3.98)
+numero_terminal = 2

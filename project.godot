@@ -17,8 +17,8 @@ config/icon="res://icon.svg"
 
 [autoload]
 
-Partida="*res://partida.gd"
-Ambiente="*res://ambiente.gd"
+Partida="*res://archivos globales/partida.gd"
+Ambiente="*res://archivos globales/ambiente.gd"
 
 [input]
 
