@@ -4,8 +4,8 @@ extends Node3D
 signal estado_cambiado(dead_end: bool)
 
 @export var entorno: WorldEnvironment
-@export var ambiente_normal: Color = Color(0.30, 0.20, 0.14)
-@export var ambiente_dead_end: Color = Color(0.04, 0.16, 0.08)
+@export var ambiente_normal: Color = Color(0.10, 0.11, 0.25)
+@export var ambiente_dead_end: Color = Color(0.02, 0.12, 0.12)
 @export var energia_normal: float = 0.35
 @export var energia_dead_end: float = 0.25
 
@@ -13,16 +13,18 @@ const ANIMACION: String = "DeadEnd_Menu"
 const INICIO_DEAD_END: float = 6.233
 const FIN_DEAD_END: float = 14.267
 const ENERGIAS: Dictionary = {
-	"CeilLamp_F": 1.6,
-	"CeilLamp_N": 0.9,
-	"FloorGlow": 0.8,
-	"WindowSpill": 1.6,
-	"Sun": 0.3,
+	"CeilLamp_F": 0.07,
+	"CeilLamp_N": 0.04,
+	"FloorGlow": 0.72,
+	"WindowSpill": 2.0,
+	"WarmPool": 1.0,
+	"Sun": 0.8,
 }
 const ALCANCES: Dictionary = {
 	"CeilLamp": 4.5,
 	"FloorGlow": 1.8,
 	"WindowSpill": 4.0,
+	"WarmPool": 3.5,
 }
 
 var _anim: AnimationPlayer
@@ -100,6 +102,8 @@ func _normalizar_luces(animacion: Animation) -> void:
 			if pista >= 0:
 				_escalar_pista(animacion, pista, factor)
 		var alcance: float = _alcance(String(luz.name))
+		if luz is DirectionalLight3D or String(luz.name).begins_with("WarmPool"):
+			luz.shadow_enabled = true
 		if luz is OmniLight3D:
 			(luz as OmniLight3D).omni_range = alcance
 			(luz as OmniLight3D).omni_attenuation = 1.2

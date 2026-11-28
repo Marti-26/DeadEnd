@@ -59,7 +59,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	var dead: bool = fondo.es_dead_end()
 	_mezcla = move_toward(_mezcla, 1.0 if dead else 0.0, delta * 2.0)
-	var esperado: float = 0.314 if dead else 1.0
+	var esperado: float = 7.348 if dead else 1.0
 	var objetivo: float = clampf(fondo.intensidad_luz() / esperado, 0.0, 1.0)
 	_brillo = lerpf(_brillo, objetivo, minf(1.0, delta * 30.0))
 	_pintar()
