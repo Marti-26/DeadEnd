@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://bj7vxhxra5fw1"]
+[gd_scene format=3 uid="uid://boeyv5xvc6n54"]
 
 [ext_resource type="Shader" uid="uid://f3mgq7yukk58" path="res://zona_b/ladrillo.gdshader" id="1_ltrp7"]
 [ext_resource type="Shader" uid="uid://d15gbpli8cw4r" path="res://zona_b/cono_luz.gdshader" id="2_n70iv"]
@@ -7,7 +7,6 @@
 [ext_resource type="Script" uid="uid://cut6u3dpgatay" path="res://mecanicas/sistema_eventos.gd" id="5_eyatn"]
 [ext_resource type="Script" uid="uid://bj0372xnq02wk" path="res://personajes/Gatita/personaje.gd" id="6_r0ps7"]
 [ext_resource type="PackedScene" uid="uid://j5agalseuliu" path="res://personajes/Gatita/gatita.tscn" id="7_61dqb"]
-[ext_resource type="PackedScene" uid="uid://twjt23gel8cv" path="res://personajes/criaturas/criatura.tscn" id="8_n70iv"]
 [ext_resource type="Script" uid="uid://bh2bylh8kjoo8" path="res://mecanicas/dash.gd" id="9_dash"]
 [ext_resource type="Script" uid="uid://cqv5bh23wl3n3" path="res://mecanicas/interactuar.gd" id="10_inter"]
 [ext_resource type="Script" uid="uid://cjb6fbriprfvw" path="res://mecanicas/salud.gd" id="11_dnf35"]
@@ -16,30 +15,25 @@
 [ext_resource type="Script" uid="uid://6l6v2g14wi" path="res://mecanicas/esconderse.gd" id="12_escon"]
 [ext_resource type="AudioStream" uid="uid://butc8q385uggq" path="res://Sonidos/Jugador/latidos.wav" id="13_ig1hw"]
 [ext_resource type="AudioStream" uid="uid://c51ft5btj10h4" path="res://Sonidos/Jugador/respircion.wav" id="14_np7jt"]
-[ext_resource type="PackedScene" uid="uid://df63u4sp6jpyf" path="res://personajes/criaturas/criatura_oido.tscn" id="14_oido"]
 [ext_resource type="AudioStream" uid="uid://cxmx5ryegd57" path="res://Sonidos/Efectos/RecogerCelular.wav" id="15_bvosb"]
 [ext_resource type="PackedScene" uid="uid://nhfwj0jc7mm4" path="res://objetos/metro.tscn" id="15_metro"]
 [ext_resource type="AudioStream" uid="uid://brrvnuha2x01g" path="res://Sonidos/Efectos/audio1.wav" id="16_5ae7h"]
-[ext_resource type="Script" uid="uid://fqgq0ua6b3dp" path="res://zona_fuera_alcance.gd" id="16_fuera"]
+[ext_resource type="Script" uid="uid://fqgq0ua6b3dp" path="res://niveles/zona_fuera_alcance.gd" id="16_fuera"]
 [ext_resource type="AudioStream" uid="uid://bkiffdughthbl" path="res://Sonidos/Efectos/linterna.wav" id="17_0kvga"]
 [ext_resource type="Script" uid="uid://bvblnav03id4i" path="res://personajes/Gatita/camara_fija.gd" id="17_camara"]
 [ext_resource type="AudioStream" uid="uid://xesjpdslfwad" path="res://Sonidos/Efectos/Celular.mp3" id="18_nvaji"]
 [ext_resource type="Script" uid="uid://cmaoevvcsdw4y" path="res://mecanicas/puerta_escena.gd" id="18_puerta"]
 [ext_resource type="AudioStream" uid="uid://b24hk0wedmjao" path="res://Sonidos/Jugador/meow.wav" id="19_c70ak"]
-[ext_resource type="Script" uid="uid://chlx4hyqucufu" path="res://llegada.gd" id="19_llegada"]
+[ext_resource type="Script" uid="uid://chlx4hyqucufu" path="res://niveles/llegada.gd" id="19_llegada"]
 [ext_resource type="AudioStream" uid="uid://c6xn87qsspf2s" path="res://Sonidos/Jugador/meow2.mp3" id="20_58kpb"]
-[ext_resource type="PackedScene" path="res://zona_segura.tscn" id="20_zona_segura"]
 [ext_resource type="PackedScene" uid="uid://p3wqp7x8uh8" path="res://interfaz/hud.tscn" id="21_hud"]
 [ext_resource type="PackedScene" uid="uid://dk2w3at8nv2xx" path="res://interfaz/celular.tscn" id="21_s3cy1"]
 [ext_resource type="AudioStream" uid="uid://dw6nrxsaxx3ph" path="res://Sonidos/Ambiente/Ventilador.wav" id="28_hfju1"]
 [ext_resource type="AudioStream" uid="uid://c666lg5t6mmsq" path="res://Sonidos/Ambiente/Luces.wav" id="29_0slvj"]
-[ext_resource type="PackedScene" uid="uid://neirowtnlw41" path="res://objetos/caneca_basura.tscn" id="40_uvv02"]
-[ext_resource type="Script" uid="uid://4mdf5onjb7ag" path="res://objetos/bombillo.gd" id="bombillo_luz"]
-[ext_resource type="PackedScene" path="res://assets/expendedoras/expendedora_pociones.tscn" id="exp_pociones"]
+[ext_resource type="Script" uid="uid://b6fq8yybxwcdb" path="res://niveles/tutorial.gd" id="tutorial_control"]
+[ext_resource type="PackedScene" path="res://assets/expendedoras/expendedora_expreso.tscn" id="exp_expreso"]
 [ext_resource type="PackedScene" path="res://assets/expendedoras/expendedora_soda.tscn" id="exp_soda"]
-[ext_resource type="Texture2D" uid="uid://btagd5l53p4er" path="res://assets/npcs y posters/poster_atrapada.png" id="poster_atrapada"]
-[ext_resource type="Script" uid="uid://d1yo46kjs76th" path="res://objetos/poster_pared.gd" id="poster_pared"]
-[ext_resource type="Texture2D" uid="uid://d0ulr0nxhjyye" path="res://assets/npcs y posters/poster_se_vende.png" id="poster_se_vende"]
+
 
 [sub_resource type="Environment" id="Environment_dpv7s"]
 background_mode = 1
@@ -68,8 +62,8 @@ adjustment_saturation = 1.2
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ayegb"]
 render_priority = 0
 shader = ExtResource("1_ltrp7")
-shader_parameter/color_ladrillo = Color(0.2, 0.28, 0.29, 1)
-shader_parameter/color_junta = Color(0.09, 0.13, 0.14, 1)
+shader_parameter/color_ladrillo = Color(0.15, 0.18, 0.19, 1)
+shader_parameter/color_junta = Color(0.05, 0.065, 0.07, 1)
 shader_parameter/tamano = Vector2(1, 1)
 shader_parameter/desfase = 0.0
 shader_parameter/junta = 0.035
@@ -125,8 +119,8 @@ size = Vector3(40, 0.012, 0.5)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bvosb"]
 render_priority = 0
 shader = ExtResource("1_ltrp7")
-shader_parameter/color_ladrillo = Color(0.22, 0.34, 0.33, 1)
-shader_parameter/color_junta = Color(0.08, 0.13, 0.13, 1)
+shader_parameter/color_ladrillo = Color(0.17, 0.2, 0.2, 1)
+shader_parameter/color_junta = Color(0.05, 0.06, 0.06, 1)
 shader_parameter/tamano = Vector2(0.5, 0.22)
 shader_parameter/desfase = 0.5
 shader_parameter/junta = 0.07
@@ -394,11 +388,95 @@ size = Vector3(0.06, 0.44, 0.45)
 [sub_resource type="BoxShape3D" id="BoxShape3D_djvre"]
 size = Vector3(2.2, 1, 0.6)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_iiakp"]
+albedo_color = Color(0.3, 0.42, 0.42, 1)
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="BoxMesh_0ajof"]
+size = Vector3(1.1, 2, 0.7)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4b6kw"]
+albedo_color = Color(0, 0, 0, 1)
+roughness = 0.2
+emission_enabled = true
+emission = Color(1, 0.8, 0.58, 1)
+emission_energy_multiplier = 1.1
+
+[sub_resource type="BoxMesh" id="BoxMesh_bt4f1"]
+size = Vector3(0.82, 1.2, 0.03)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_thm06"]
+albedo_color = Color(0.05, 0.06, 0.08, 1)
+roughness = 0.7
+
+[sub_resource type="BoxMesh" id="BoxMesh_ylnbe"]
+material = SubResource("StandardMaterial3D_thm06")
+size = Vector3(0.78, 0.04, 0.02)
+
+[sub_resource type="MultiMesh" id="MultiMesh_pok43"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("BoxMesh_ylnbe")
+buffer = PackedFloat32Array(1, 0, 0, -0.08, 0, 1, 0, 0.8, 0, 0, 1, 0.33, 1, 0, 0, -0.08, 0, 1, 0, 1.1, 0, 0, 1, 0.33, 1, 0, 0, -0.08, 0, 1, 0, 1.4, 0, 0, 1, 0.33, 1, 0, 0, -0.08, 0, 1, 0, 1.7, 0, 0, 1, 0.33)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uc7jt"]
+albedo_color = Color(0.1, 0.12, 0.15, 1)
+roughness = 0.4
+emission_enabled = true
+emission = Color(0.56078434, 0.8509804, 0.6901961, 1)
+emission_energy_multiplier = 0.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_ewqw5"]
+size = Vector3(0.14, 0.5, 0.03)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wc67e"]
+albedo_color = Color(0.04, 0.05, 0.06, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_j0cmm"]
+size = Vector3(0.7, 0.18, 0.04)
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_2o4mg"]
 size = Vector3(1.1, 2, 0.7)
 
+[sub_resource type="BoxMesh" id="BoxMesh_v37m8"]
+size = Vector3(1.1, 2, 0.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cjrbr"]
+size = Vector3(0.82, 1.2, 0.03)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_v2f3a"]
+albedo_color = Color(0.05, 0.06, 0.08, 1)
+roughness = 0.7
+
+[sub_resource type="BoxMesh" id="BoxMesh_hrntr"]
+material = SubResource("StandardMaterial3D_v2f3a")
+size = Vector3(0.78, 0.04, 0.02)
+
+[sub_resource type="MultiMesh" id="MultiMesh_jww2l"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("BoxMesh_hrntr")
+buffer = PackedFloat32Array(1, 0, 0, -0.08, 0, 1, 0, 0.8, 0, 0, 1, 0.33, 1, 0, 0, -0.08, 0, 1, 0, 1.1, 0, 0, 1, 0.33, 1, 0, 0, -0.08, 0, 1, 0, 1.4, 0, 0, 1, 0.33, 1, 0, 0, -0.08, 0, 1, 0, 1.7, 0, 0, 1, 0.33)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mu4i0"]
+size = Vector3(0.14, 0.5, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cy13n"]
+size = Vector3(0.7, 0.18, 0.04)
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_j1cnc"]
 size = Vector3(1.1, 2, 0.7)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7t6ng"]
+albedo_color = Color(0.2, 0.26, 0.26, 1)
+metallic = 0.4
+roughness = 0.5
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_3uvh2"]
+top_radius = 0.25
+bottom_radius = 0.22
+height = 0.7
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_i8wy7"]
 albedo_color = Color(0.07, 0.08, 0.1, 1)
@@ -619,7 +697,7 @@ size = Vector3(40, 2, 0.3)
 [sub_resource type="BoxShape3D" id="MuroEnemigosEscalera"]
 size = Vector3(3, 3, 2.45)
 
-[node name="Zona_B" type="Node3D" unique_id=1602302891]
+[node name="TutorialPasillo" type="Node3D" unique_id=565828077]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=961972260]
 environment = SubResource("Environment_dpv7s")
@@ -1071,9 +1149,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 shape = SubResource("BoxShape3D_djvre")
 
 [node name="Expendedora1" type="Node3D" parent="Estacion" unique_id=1078220248]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -3.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0, -3.2)
 
-[node name="Modelo" parent="Estacion/Expendedora1" unique_id=1112086611 instance=ExtResource("exp_pociones")]
+[node name="Modelo" parent="Estacion/Expendedora1" instance=ExtResource("exp_soda")]
 
 [node name="Choque" type="StaticBody3D" parent="Estacion/Expendedora1" unique_id=2101080450]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
@@ -1084,13 +1162,18 @@ shape = SubResource("BoxShape3D_2o4mg")
 [node name="Expendedora2" type="Node3D" parent="Estacion" unique_id=1415881746]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -3.2)
 
-[node name="Modelo" parent="Estacion/Expendedora2" unique_id=2108061418 instance=ExtResource("exp_soda")]
+[node name="Modelo" parent="Estacion/Expendedora2" instance=ExtResource("exp_expreso")]
 
 [node name="Choque" type="StaticBody3D" parent="Estacion/Expendedora2" unique_id=1550974291]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 
 [node name="Forma" type="CollisionShape3D" parent="Estacion/Expendedora2/Choque" unique_id=1033039359]
 shape = SubResource("BoxShape3D_j1cnc")
+
+[node name="CanecaCaida" type="MeshInstance3D" parent="Estacion" unique_id=1693675166]
+transform = Transform3D(-3.7855173e-08, -0.8660254, 0.5, 1, -4.371139e-08, 0, 2.1855694e-08, 0.5, 0.8660254, 8.3, 0.25, -2.6)
+material_override = SubResource("StandardMaterial3D_7t6ng")
+mesh = SubResource("CylinderMesh_3uvh2")
 
 [node name="Piso6" type="StaticBody3D" parent="Estacion" unique_id=1560327655]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, -0.5, 1.2)
@@ -1214,7 +1297,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 shape = SubResource("BoxShape3D_wqwhx")
 
 [node name="Puntoactivación1" parent="Estacion" unique_id=1331929070 node_paths=PackedStringArray("pared_soporte") instance=ExtResource("2_qnp7s")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.9, 1.28, -3.68)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 1.28, -3.68)
 pared_soporte = NodePath("../MuroFondo")
 
 [node name="Tubos" type="Node3D" parent="." unique_id=1074896370]
@@ -1429,7 +1512,7 @@ luz_variable = NodePath("../LuzEstres")
 energia_minima = 0.2
 
 [node name="Personaje" type="CharacterBody3D" parent="." unique_id=241134809 node_paths=PackedStringArray("camara") groups=["jugador"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.05, 0.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37, 0.05, 1)
 script = ExtResource("6_r0ps7")
 camara = NodePath("../Camara")
 
@@ -1505,22 +1588,6 @@ current = true
 size = 11.0
 script = ExtResource("17_camara")
 objetivo = NodePath("../Personaje")
-
-[node name="Criatura2" parent="." unique_id=383791410 instance=ExtResource("8_n70iv")]
-transform = Transform3D(-0.99733615, 0, 0.07294283, 0, 1, 0, -0.07294283, 0, -0.99733615, -14.28163, 0.01345098, -3.0988078)
-
-[node name="Bombillo" type="Node3D" parent="Criatura2" unique_id=1192142113]
-script = ExtResource("bombillo_luz")
-alcance = 4.5
-separacion = Vector3(0.6, 2.7, 0.4)
-
-[node name="Oido1" parent="." unique_id=109917073 instance=ExtResource("14_oido")]
-transform = Transform3D(-0.9291808, 0, 0.36962554, 0, 1, 0, -0.36962554, 0, -0.9291808, 9.972658, -0.0098490715, -3.0043225)
-
-[node name="Bombillo" type="Node3D" parent="Oido1" unique_id=2138610944]
-script = ExtResource("bombillo_luz")
-alcance = 5.0
-separacion = Vector3(0.7, 4.2, 0.5)
 
 [node name="AcentosCalidos" type="Node3D" parent="." unique_id=1949269111]
 
@@ -1718,7 +1785,6 @@ omni_attenuation = 1.4
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.7, 4.9, -7.9)
 collision_layer = 0
 script = ExtResource("18_puerta")
-destino = "res://segundo_piso.tscn"
 llegada = "DesdeEstacion"
 
 [node name="Forma" type="CollisionShape3D" parent="Escalera/SubidaSegundoPiso" unique_id=2080232248]
@@ -1739,6 +1805,10 @@ script = ExtResource("19_llegada")
 [node name="Metro" parent="." unique_id=1426459555 node_paths=PackedStringArray("camara_estacion") instance=ExtResource("15_metro")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 7.7)
 camara_estacion = NodePath("../Camara")
+primera_llegada = 99999.0
+mostrar_ardilla = false
+mostrar_hamster = false
+mostrar_zorro = false
 
 [node name="MurosEnemigos" type="StaticBody3D" parent="." unique_id=995549813]
 collision_layer = 4
@@ -1752,27 +1822,10 @@ shape = SubResource("MuroEnemigosAnden")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.7, 1.5, -2.525)
 shape = SubResource("MuroEnemigosEscalera")
 
-[node name="ZonaSegura" parent="." unique_id=1075724460 instance=ExtResource("20_zona_segura")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.7, 4, -12.3)
-bloquear_frente_hueco = false
-frases_gato = Array[String](["Se tragó mi plata.", "Ni el paquete ni el cambio. Nada.", "No le metas monedas. En serio."])
-
 [node name="HUD" parent="." unique_id=1307096171 instance=ExtResource("21_hud")]
 
 [node name="Celular" parent="." unique_id=1572017040 instance=ExtResource("21_s3cy1")]
-transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 5.882, 0.15, 0.99804616)
-
-[node name="PosterAtrapada" type="Node3D" parent="." unique_id=681736925]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 2, -3.68)
-script = ExtResource("poster_pared")
-textura = ExtResource("poster_atrapada")
-alto = 1.35
-
-[node name="PosterSeVende" type="Node3D" parent="." unique_id=1169025582]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 1.95, -3.68)
-script = ExtResource("poster_pared")
-textura = ExtResource("poster_se_vende")
-alto = 1.05
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -33.5, 0.15, 1)
 
 [node name="VentilacionAmbiente" type="AudioStreamPlayer" parent="." unique_id=1639133400]
 stream = ExtResource("28_hfju1")
@@ -1786,8 +1839,5 @@ volume_db = -24.0
 autoplay = true
 bus = &"Juego"
 
-[node name="canecaBasura" parent="." unique_id=1302077242 instance=ExtResource("40_uvv02")]
-transform = Transform3D(1, 0, 0, 0, 0.34202015, -0.9396926, 0, 0.9396926, 0.34202015, -14.604094, 0.29996896, 1.6925547)
-
-[node name="canecaBasura2" parent="." unique_id=959245062 instance=ExtResource("40_uvv02")]
-transform = Transform3D(0.087155804, -0.9961947, 0, 0.9961947, 0.087155804, 0, 0, 0, 1, 5.2525926, 0.24686694, -2.4905365)
+[node name="ControlTutorial" type="Node" parent="." unique_id=619820555]
+script = ExtResource("tutorial_control")

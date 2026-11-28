@@ -3,8 +3,8 @@ extends Node
 
 signal viaje_zona_c_habilitado
 
-const ESCENA_INICIO: String = "res://zona_b.tscn"
-const ESCENA_TUTORIAL: String = "res://tutorial.tscn"
+const ESCENA_INICIO: String = "res://niveles/zona_b.tscn"
+const ESCENA_TUTORIAL: String = "res://niveles/tutorial.tscn"
 const LIMITE_ESTRES: float = 70.0
 const ESTRES_AL_VOLVER: float = 50.0
 const TOTAL_TERMINALES: int = 2
@@ -230,7 +230,7 @@ func perder(motivo: String = "estres") -> void:
 
 	var con_apagon: bool = true
 	if _apagon == null:
-		_apagon = preload("res://apagon.gd").new()
+		_apagon = preload("res://archivos globales/apagon.gd").new()
 		add_child(_apagon)
 	await _apagon.apagar()
 

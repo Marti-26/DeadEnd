@@ -1,6 +1,6 @@
 extends Node
 
-@export_file("*.tscn") var escena_juego: String = "res://zona_b.tscn"
+@export_file("*.tscn") var escena_juego: String = "res://niveles/zona_b.tscn"
 @export var color_luz: Color = Color(0.45, 0.88, 0.8)
 @export var color_luz_oscuro: Color = Color(0.3, 0.62, 0.78)
 @export var brillo_luces: float = 1.6
@@ -645,7 +645,7 @@ func _cartel_destellos(padre: Node3D, pos: Vector3) -> void:
 
 
 func _crear_estacion_carga(escena: Node) -> void:
-	var plantilla: Node = load("res://segundo_piso.tscn").instantiate()
+	var plantilla: Node = load("res://niveles/segundo_piso.tscn").instantiate()
 	var estacion: Node3D = plantilla.get_node_or_null("EstacionCarga") as Node3D
 	if estacion == null:
 		plantilla.free()

@@ -1,6 +1,6 @@
 extends Node
 
-const ZONA_SEGURA_SCRIPT: String = "res://zona_segura.gd"
+const ZONA_SEGURA_SCRIPT: String = "res://niveles/zona_segura.gd"
 
 var _zona: Node3D = null
 var _base_escalera: Vector3 = Vector3.ZERO

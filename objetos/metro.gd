@@ -315,7 +315,7 @@ func _iniciar_transicion_final() -> void:
 	animacion.tween_property(negro, "color:a", 1.0, 0.75)
 	animacion.tween_interval(0.2)
 	await animacion.finished
-	Partida.cambiar_escena("res://zona_c_final.tscn")
+	Partida.cambiar_escena("res://niveles/zona_c_final.tscn")
 
 func _cambiar(nuevo: Estado) -> void:
 	estado = nuevo
