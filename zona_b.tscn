@@ -7,7 +7,7 @@
 [ext_resource type="Script" uid="uid://cut6u3dpgatay" path="res://sistema_eventos.gd" id="5_eyatn"]
 [ext_resource type="Script" uid="uid://bj0372xnq02wk" path="res://personaje.gd" id="6_r0ps7"]
 [ext_resource type="PackedScene" uid="uid://j5agalseuliu" path="res://gatita.tscn" id="7_61dqb"]
-[ext_resource type="PackedScene" uid="uid://twjt23gel8cv" path="res://criatura.tscn" id="8_n70iv"]
+[ext_resource type="PackedScene" uid="uid://twjt23gel8cv" path="res://criaturas/criatura.tscn" id="8_n70iv"]
 [ext_resource type="Script" uid="uid://bh2bylh8kjoo8" path="res://dash.gd" id="9_dash"]
 [ext_resource type="Script" uid="uid://cqv5bh23wl3n3" path="res://interactuar.gd" id="10_inter"]
 [ext_resource type="Script" uid="uid://cjb6fbriprfvw" path="res://salud.gd" id="11_dnf35"]
@@ -16,7 +16,7 @@
 [ext_resource type="Script" uid="uid://6l6v2g14wi" path="res://esconderse.gd" id="12_escon"]
 [ext_resource type="AudioStream" uid="uid://butc8q385uggq" path="res://Sonidos/Jugador/latidos.wav" id="13_ig1hw"]
 [ext_resource type="AudioStream" uid="uid://c51ft5btj10h4" path="res://Sonidos/Jugador/respircion.wav" id="14_np7jt"]
-[ext_resource type="PackedScene" uid="uid://df63u4sp6jpyf" path="res://criatura_oido.tscn" id="14_oido"]
+[ext_resource type="PackedScene" uid="uid://df63u4sp6jpyf" path="res://criaturas/criatura_oido.tscn" id="14_oido"]
 [ext_resource type="AudioStream" uid="uid://cxmx5ryegd57" path="res://Sonidos/Efectos/RecogerCelular.wav" id="15_bvosb"]
 [ext_resource type="PackedScene" uid="uid://nhfwj0jc7mm4" path="res://metro.tscn" id="15_metro"]
 [ext_resource type="AudioStream" uid="uid://brrvnuha2x01g" path="res://Sonidos/Efectos/audio1.wav" id="16_5ae7h"]
@@ -83,9 +83,6 @@ shader_parameter/manchas = 0.12
 size = Vector3(5, 1, 9.8)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_yha0k"]
-size = Vector3(5, 1, 9.8)
-
-[sub_resource type="BoxMesh" id="BoxMesh_6bod1"]
 size = Vector3(5, 1, 9.8)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_yaqui"]
@@ -618,6 +615,9 @@ size = Vector3(40, 2, 0.3)
 
 [sub_resource type="BoxShape3D" id="MuroEnemigosEscalera"]
 size = Vector3(3, 3, 2.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6bod1"]
+size = Vector3(5, 1, 9.8)
 
 [node name="Zona_B" type="Node3D" unique_id=1602302891]
 

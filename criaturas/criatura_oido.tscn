@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://df63u4sp6jpyf"]
 
-[ext_resource type="Script" uid="uid://boyc0yjoocw7c" path="res://criatura_oido.gd" id="1_oido"]
+[ext_resource type="Script" uid="uid://boyc0yjoocw7c" path="res://criaturas/criatura_oido.gd" id="1_oido"]
 [ext_resource type="Texture2D" uid="uid://ob03cg1mua2r" path="res://assets/Criatura_que_escucha/criatura_escucha_idle_frente_1.png" id="2_idle_1"]
 [ext_resource type="Texture2D" uid="uid://ptvgerffy74l" path="res://assets/Criatura_que_escucha/criatura_escucha_idle_frente_2.png" id="3_idle_2"]
 [ext_resource type="Texture2D" uid="uid://o2o5fdkxloee" path="res://assets/Criatura_que_escucha/criatura_escucha_idle_frente_3.png" id="4_idle_3"]
@@ -17,7 +17,8 @@
 [ext_resource type="Texture2D" uid="uid://bcgut2vs6ji46" path="res://assets/Criatura_que_escucha/criatura_escucha_caminar_izquierda_4.png" id="15_cam_izquierda_4"]
 [ext_resource type="AudioStream" uid="uid://b388oaqjio82n" path="res://Sonidos/Criatura/criatura2.wav" id="17_xccfa"]
 [ext_resource type="FontFile" uid="uid://cdufsefxihski" path="res://assets/font/ShareTechMono-Regular.ttf" id="fuente_neon"]
-[ext_resource type="Script" path="res://sombra_pies.gd" id="sombra_pies"]
+[ext_resource type="Script" uid="uid://c1k5r6vr7x3vc" path="res://sombra_pies.gd" id="sombra_pies"]
+
 
 [sub_resource type="CapsuleShape3D" id="CapsulaOido"]
 radius = 0.35
