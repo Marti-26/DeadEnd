@@ -33,7 +33,7 @@
 [ext_resource type="PackedScene" uid="uid://dk2w3at8nv2xx" path="res://celular.tscn" id="21_s3cy1"]
 [ext_resource type="AudioStream" uid="uid://dw6nrxsaxx3ph" path="res://Sonidos/Ambiente/Ventilador.wav" id="28_hfju1"]
 [ext_resource type="AudioStream" uid="uid://c666lg5t6mmsq" path="res://Sonidos/Ambiente/Luces.wav" id="29_0slvj"]
-[ext_resource type="PackedScene" uid="uid://neirowtnlw41" path="res://caneca_basura.tscn" id="40_uvv02"]
+[ext_resource type="PackedScene" uid="uid://neirowtnlw41" path="res://objetos/caneca_basura.tscn" id="40_uvv02"]
 [ext_resource type="Script" uid="uid://4mdf5onjb7ag" path="res://bombillo.gd" id="bombillo_luz"]
 [ext_resource type="PackedScene" path="res://assets/expendedoras/expendedora_pociones.tscn" id="exp_pociones"]
 [ext_resource type="PackedScene" path="res://assets/expendedoras/expendedora_soda.tscn" id="exp_soda"]
