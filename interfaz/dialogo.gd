@@ -3,7 +3,7 @@ class_name Dialogo
 extends CanvasLayer
 
 const GRUPO: StringName = &"dialogo"
-const ESCENA: String = "res://dialogo.tscn"
+const ESCENA: String = "res://interfaz/dialogo.tscn"
 
 @export var letras_por_segundo: float = 32.0
 @export var tiempo_fundido: float = 0.3

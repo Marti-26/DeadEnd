@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://p3wqp7x8uh8"]
 
-[ext_resource type="Script" uid="uid://bqx1y5jwy7kys" path="res://hud.gd" id="1_hud"]
-[ext_resource type="Theme" path="res://tema.tres" id="2_tema"]
+[ext_resource type="Script" uid="uid://bqx1y5jwy7kys" path="res://interfaz/hud.gd" id="1_hud"]
+[ext_resource type="Theme" path="res://interfaz/tema.tres" id="2_tema"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFondo"]
 bg_color = Color(0.08, 0.1, 0.12, 0.8)

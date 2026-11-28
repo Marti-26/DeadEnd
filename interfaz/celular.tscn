@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dk2w3at8nv2xx"]
 
-[ext_resource type="Script" uid="uid://druol5ip7ec5g" path="res://celular.gd" id="1_r20ef"]
+[ext_resource type="Script" uid="uid://druol5ip7ec5g" path="res://interfaz/celular.gd" id="1_r20ef"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_3lpp0"]
 size = Vector3(1.2, 0.8, 1.2)

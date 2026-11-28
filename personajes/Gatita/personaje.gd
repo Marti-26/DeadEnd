@@ -43,7 +43,7 @@ var accion = ""             # animación de la acción; "" = ninguna
 var avance = Vector3.ZERO
 
 # 
-const ESCENA_HUD: PackedScene = preload("res://hud.tscn")
+const ESCENA_HUD: PackedScene = preload("res://interfaz/hud.tscn")
 const TASA_BATERIA_REPOSO: float = 1.0 / 4.0
 const TASA_BATERIA_LINTERNA: float = 1.0 / 2.0
 const TASA_BATERIA_AUDIFONOS: float = 1.0 / 3.0

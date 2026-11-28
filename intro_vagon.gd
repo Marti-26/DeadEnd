@@ -1,6 +1,6 @@
 extends Node3D
 
-@export_file("*.tscn") var siguiente_escena: String = "res://pantalla_carga.tscn"
+@export_file("*.tscn") var siguiente_escena: String = "res://interfaz/pantalla_carga.tscn"
 @export var posicion_sentada: Vector3 = Vector3(-1.14, 1.21, 0.5)
 @export var tamano_pixel_sentada: float = 0.0065
 @export var altura_asiento: float = 0.45

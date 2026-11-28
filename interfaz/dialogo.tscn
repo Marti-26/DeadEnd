@@ -1,8 +1,9 @@
 [gd_scene format=3 uid="uid://c1cx6mxywrvk8"]
 
-[ext_resource type="Script" uid="uid://bxswybajk11x6" path="res://dialogo.gd" id="1_dialogo"]
-[ext_resource type="Theme" path="res://tema.tres" id="2_tema"]
+[ext_resource type="Script" uid="uid://bxswybajk11x6" path="res://interfaz/dialogo.gd" id="1_dialogo"]
+[ext_resource type="Theme" path="res://interfaz/tema.tres" id="2_tema"]
 [ext_resource type="AudioStream" uid="uid://4vxtchj86c4h" path="res://Sonidos/Efectos/Dialogo.mp3" id="3_cmsvf"]
+
 
 [sub_resource type="StyleBoxFlat" id="EstiloCuadro"]
 content_margin_left = 24.0
