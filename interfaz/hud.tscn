@@ -2,16 +2,12 @@
 
 [ext_resource type="Script" uid="uid://bqx1y5jwy7kys" path="res://interfaz/hud.gd" id="1_hud"]
 [ext_resource type="Theme" path="res://interfaz/tema.tres" id="2_tema"]
+[ext_resource type="Texture2D" uid="uid://c36wgnw8xpmxd" path="res://assets/hud/bateria_fondo.svg" id="3_bat_under"]
+[ext_resource type="Texture2D" uid="uid://cabxdcvsseme0" path="res://assets/hud/bateria_borde.svg" id="4_bat_over"]
+[ext_resource type="Texture2D" uid="uid://ge25mj1oj18f" path="res://assets/hud/bateria_progreso.svg" id="5_bat_progress"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFondo"]
 bg_color = Color(0.08, 0.1, 0.12, 0.8)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxBateria"]
-bg_color = Color(0.45, 0.85, 0.69, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
@@ -51,13 +47,35 @@ theme_override_constants/separation = 6
 layout_mode = 2
 text = "BATERÍA CELULAR"
 
-[node name="BarraBateria" type="ProgressBar" parent="Contenedor" unique_id=1718621100]
-custom_minimum_size = Vector2(390, 22)
+[node name="BarraBateria" type="TextureProgressBar" parent="Contenedor" unique_id=1718621100]
+custom_minimum_size = Vector2(120, 40)
 layout_mode = 2
 size_flags_horizontal = 0
-theme_override_styles/background = SubResource("StyleBoxFondo")
-theme_override_styles/fill = SubResource("StyleBoxBateria")
 value = 100.0
+nine_patch_stretch = true
+stretch_margin_left = 6
+stretch_margin_top = 4
+stretch_margin_right = 16
+stretch_margin_bottom = 4
+texture_under = ExtResource("3_bat_under")
+texture_over = ExtResource("4_bat_over")
+texture_progress = ExtResource("5_bat_progress")
+
+[node name="PorcentajeBateria" type="Label" parent="Contenedor/BarraBateria" unique_id=1849103825]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 17
+text = "100%"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="EtiquetaEstres" type="Label" parent="Contenedor" unique_id=1386249960]
 layout_mode = 2

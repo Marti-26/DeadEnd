@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="26" viewBox="0 0 390 26">
+  <!-- Marco exterior de la batería -->
+  <rect x="1" y="1" width="378" height="24" rx="4" fill="none" stroke="#68b5a0" stroke-width="2" />
+  <!-- Borne / polo derecho de la batería -->
+  <path d="M 380 7 Q 380 6 382 6 L 387 6 Q 389 6 389 8 L 389 18 Q 389 20 387 20 L 382 20 Q 380 20 380 19 Z" fill="#68b5a0" />
+</svg>

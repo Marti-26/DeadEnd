@@ -11,7 +11,7 @@ extends Node
 @export var inicio_jugador: Vector3 = Vector3(-37.0, 0.05, 1.0)
 @export var tiempo_saltar: float = 1.0
 @export var pausa_entre_pasos: float = 2.5
-@export var ancho_notificacion: float = 620.0
+@export var ancho_notificacion: float = 960.0
 @export_range(0.0, 1.0) var factor_estres: float = 0.35
 @export var tiempo_interaccion: float = 1.5
 @export var x_punto_activacion: float = -6.0
@@ -75,6 +75,18 @@ var _paso: int = 0
 var _inicio: Vector3 = Vector3.ZERO
 var _contador: float = 0.0
 var _bandera: bool = false
+var _logros: Dictionary = {}
+var _audifonos_puestos: bool = false
+var _mapa_abierto: bool = false
+var _cartel_abierto: bool = false
+var _tiempo_sigilo: float = 0.0
+var _tiempo_escondida: float = 0.0
+var _estacion: Node = null
+var _ya_hecho_al_mostrar: bool = false
+var _tiempo_paso: float = 0.0
+const TIEMPO_MAXIMO_PASO: float = 45.0
+const BATERIA_MINIMA: float = 8.0
+const LOGROS: Array[String] = ["linterna", "audifonos", "mapa", "sigilo", "dash", "carga", "terminal", "esconderse", "chico", "cartel"]
 var _terminado: bool = false
 var _terminal: Node = null
 var _mapa: CelularMapa = null
@@ -130,6 +142,8 @@ func _ready() -> void:
 			"estacion": Partida.estacion_usada,
 		})
 	_paso = int(Partida.get_meta("paso_tutorial", 0))
+	_logros = (Partida.get_meta("logros_tutorial", {}) as Dictionary).duplicate()
+	_charla_hecha = bool(_logros.get("chico", false))
 	_construir_interfaz()
 	var escena: Node = get_parent()
 	var velo: ColorRect = ColorRect.new()
@@ -205,6 +219,7 @@ func _process(delta: float) -> void:
 	_animar_marcadores(delta)
 	_guiar(delta)
 	_regular_estres()
+	_registrar_logros(delta)
 	_mostrar_carga()
 	_animar_teclas()
 	_resaltar_barras()
@@ -218,60 +233,83 @@ func _process(delta: float) -> void:
 		_destello_terminal = null
 	if _esperando:
 		_espera -= delta
-		if _espera <= 0.0 and _paso < PASOS.size() and _jugador.global_position.x >= float(PASOS[_paso].get("desde_x", -1000.0)):
-			_esperando = false
-			_mostrar_paso()
+		if _espera <= 0.0 and _paso < PASOS.size():
+			var id_siguiente: String = str(PASOS[_paso]["id"])
+			var cerca: bool = _jugador.global_position.x >= float(PASOS[_paso].get("desde_x", -1000.0))
+			if cerca or bool(_logros.get(id_siguiente, false)) or _espera <= -4.0:
+				_esperando = false
+				_mostrar_paso()
 		return
+	_tiempo_paso += delta
 	if _paso < PASOS.size() and _cumplido(delta):
 		_avanzar()
 
 
 func _cumplido(delta: float) -> bool:
-	match str(PASOS[_paso]["id"]):
+	var id: String = str(PASOS[_paso]["id"])
+	match id:
 		"mover":
 			return _jugador.global_position.distance_to(_inicio) > 1.5
 		"celular":
 			return _jugador.tiene_celular
-		"linterna":
-			return _jugador.linterna_encendida
-		"audifonos":
-			if _jugador.audifonos_activos:
-				_bandera = true
-			return _bandera and not _jugador.audifonos_activos
-		"mapa":
-			if _mapa == null:
-				_mapa = get_tree().get_first_node_in_group(&"mapa_celular") as CelularMapa
-			if _mapa == null:
-				return false
-			if _mapa.abierto:
-				_bandera = true
-			return _bandera and not _mapa.abierto
 		"estres":
 			_contador += delta
 			return _contador >= 7.0
-		"sigilo":
-			if Input.is_action_pressed("sigilo") and _jugador.velocity.length() > 0.3:
-				_contador += delta
-			return _contador >= 1.2
-		"dash":
-			return Input.is_action_just_pressed("dash")
-		"terminal":
-			return _terminal == null or bool(_terminal.get("activada"))
-		"carga":
-			return _jugador.bateria >= 90.0
-		"esconderse":
-			if _jugador.is_in_group(Grupos.ESCONDIDOS):
-				_contador += delta
-			return _contador >= 1.5
-		"chico":
-			return _charla_hecha
-		"cartel":
-			if _cartel == null:
-				return true
-			if _cartel.get("_capa") != null:
-				_bandera = true
-			return _bandera and _cartel.get("_capa") == null
+	if id in LOGROS:
+		if not bool(_logros.get(id, false)):
+			if _tiempo_paso < TIEMPO_MAXIMO_PASO:
+				return false
+			_logros[id] = true
+		_contador += delta
+		return _contador >= (1.6 if _ya_hecho_al_mostrar else 0.5)
 	return false
+
+
+func _registrar_logros(delta: float) -> void:
+	if _jugador == null or not _jugador.tiene_celular:
+		return
+	Partida.set_meta("logros_tutorial", _logros)
+	if _jugador.bateria < BATERIA_MINIMA:
+		_jugador.bateria = BATERIA_MINIMA
+	if _jugador.linterna_encendida:
+		_logros["linterna"] = true
+	if _jugador.audifonos_activos:
+		_audifonos_puestos = true
+	elif _audifonos_puestos:
+		_logros["audifonos"] = true
+	if _mapa == null:
+		_mapa = get_tree().get_first_node_in_group(&"mapa_celular") as CelularMapa
+	if _mapa != null:
+		if _mapa.abierto:
+			_mapa_abierto = true
+		elif _mapa_abierto:
+			_logros["mapa"] = true
+	if Input.is_action_pressed("sigilo") and Vector2(_jugador.velocity.x, _jugador.velocity.z).length() > 0.3:
+		_tiempo_sigilo += delta
+		if _tiempo_sigilo >= 1.0:
+			_logros["sigilo"] = true
+	if Input.is_action_just_pressed("dash"):
+		_logros["dash"] = true
+	if Partida.estacion_usada:
+		_logros["carga"] = true
+		Partida.estacion_usada = false
+		if _estacion != null and is_instance_valid(_estacion):
+			_estacion.set("usada", false)
+			if _estacion.has_method("_pintar"):
+				_estacion.call("_pintar")
+	if _terminal != null and bool(_terminal.get("activada")):
+		_logros["terminal"] = true
+	if _jugador.is_in_group(Grupos.ESCONDIDOS):
+		_tiempo_escondida += delta
+		if _tiempo_escondida >= 0.8:
+			_logros["esconderse"] = true
+	if _charla_hecha:
+		_logros["chico"] = true
+	if _cartel != null and is_instance_valid(_cartel):
+		if _cartel.get("_capa") != null:
+			_cartel_abierto = true
+		elif _cartel_abierto:
+			_logros["cartel"] = true
 
 
 func _avanzar() -> void:
@@ -279,8 +317,6 @@ func _avanzar() -> void:
 	_bandera = false
 	_paso += 1
 	Partida.set_meta("paso_tutorial", _paso)
-	if _paso < PASOS.size() and str(PASOS[_paso]["id"]) == "carga" and _jugador != null:
-		_jugador.bateria = minf(_jugador.bateria, 15.0)
 	_marcar_listo()
 
 
@@ -310,6 +346,8 @@ func _terminar() -> void:
 	Partida.estres = 0.0
 	Partida.remove_meta("tutorial_previo")
 	Partida.remove_meta("paso_tutorial")
+	if Partida.has_meta("logros_tutorial"):
+		Partida.remove_meta("logros_tutorial")
 	Partida.cambiar_escena(escena_juego)
 
 
@@ -323,14 +361,14 @@ func _construir_interfaz() -> void:
 	_capa.add_child(_raiz)
 	_pista = Label.new()
 	_pista.add_theme_font_override("font", FUENTE)
-	_pista.add_theme_font_size_override("font_size", 26)
+	_pista.add_theme_font_size_override("font_size", 36)
 	_pista.add_theme_color_override("font_color", Color(0.78, 0.96, 0.92))
 	_pista.add_theme_color_override("font_outline_color", Color(0.08, 0.03, 0.0, 0.9))
 	_pista.add_theme_constant_override("outline_size", 8)
 	_pista.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_pista.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_pista.offset_left = -420.0
-	_pista.offset_right = 420.0
+	_pista.offset_left = -520.0
+	_pista.offset_right = 520.0
 	_pista.offset_top = -240.0
 	_pista.offset_bottom = -200.0
 	_pista.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -341,12 +379,12 @@ func _construir_interfaz() -> void:
 	var estilo: StyleBoxFlat = StyleBoxFlat.new()
 	estilo.bg_color = Color(0.984, 0.945, 0.902, 0.96)
 	estilo.border_color = Color(0.847, 0.263, 0.435)
-	estilo.set_border_width_all(3)
-	estilo.set_corner_radius_all(14)
-	estilo.content_margin_left = 16.0
-	estilo.content_margin_right = 16.0
-	estilo.content_margin_top = 10.0
-	estilo.content_margin_bottom = 12.0
+	estilo.set_border_width_all(4)
+	estilo.set_corner_radius_all(18)
+	estilo.content_margin_left = 26.0
+	estilo.content_margin_right = 26.0
+	estilo.content_margin_top = 16.0
+	estilo.content_margin_bottom = 20.0
 	estilo.shadow_color = Color(0.25, 0.02, 0.1, 0.35)
 	estilo.shadow_size = 10
 	estilo.shadow_offset = Vector2(4.0, 6.0)
@@ -357,18 +395,18 @@ func _construir_interfaz() -> void:
 	_tarjeta.visible = false
 	_raiz.add_child(_tarjeta)
 	var columna: VBoxContainer = VBoxContainer.new()
-	columna.add_theme_constant_override("separation", 4)
+	columna.add_theme_constant_override("separation", 8)
 	_tarjeta.add_child(columna)
 	var fila: HBoxContainer = HBoxContainer.new()
 	columna.add_child(fila)
-	_titulo = _etiqueta(18, Color(0.847, 0.263, 0.435))
+	_titulo = _etiqueta(27, Color(0.847, 0.263, 0.435))
 	_titulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fila.add_child(_titulo)
-	_progreso = _etiqueta(16, Color(0.933, 0.498, 0.639))
+	_progreso = _etiqueta(24, Color(0.933, 0.498, 0.639))
 	fila.add_child(_progreso)
-	_texto = _etiqueta(23, Color(0.42, 0.08, 0.2))
+	_texto = _etiqueta(35, Color(0.42, 0.08, 0.2))
 	_texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_texto.custom_minimum_size = Vector2(ancho_notificacion - 40.0, 0.0)
+	_texto.custom_minimum_size = Vector2(ancho_notificacion - 60.0, 0.0)
 	columna.add_child(_texto)
 
 	_crear_teclas()
@@ -390,7 +428,16 @@ func _mostrar_paso() -> void:
 		_tarjeta.visible = false
 		return
 	var paso: Dictionary = PASOS[_paso]
+	_tiempo_paso = 0.0
+	_contador = 0.0
 	_resaltar_paso(str(paso["id"]))
+	if str(paso["id"]) == "carga" and _jugador != null and not bool(_logros.get("carga", false)):
+		_jugador.bateria = minf(_jugador.bateria, 15.0)
+		Partida.estacion_usada = false
+		if _estacion != null and is_instance_valid(_estacion):
+			_estacion.set("usada", false)
+			if _estacion.has_method("_pintar"):
+				_estacion.call("_pintar")
 	if _tween != null:
 		_tween.kill()
 	if bool(paso.get("pista", false)):
@@ -401,7 +448,10 @@ func _mostrar_paso() -> void:
 		return
 	_pista.modulate.a = 0.0
 	var importante: bool = bool(paso.get("importante", false))
+	_ya_hecho_al_mostrar = bool(_logros.get(str(paso["id"]), false))
 	_titulo.text = "IMPORTANTE · ???" if importante else "MENSAJE NUEVO · ???"
+	if _ya_hecho_al_mostrar:
+		_titulo.text = "YA LO HICISTE · ???"
 	var acento: Color = Color(0.85, 0.08, 0.1) if importante else Color(0.847, 0.263, 0.435)
 	_estilo.border_color = acento
 	_estilo.bg_color = Color(1.0, 0.9, 0.86, 0.97) if importante else Color(0.984, 0.945, 0.902, 0.96)
@@ -653,6 +703,7 @@ func _crear_estacion_carga(escena: Node) -> void:
 	plantilla.remove_child(estacion)
 	plantilla.free()
 	estacion.name = "EstacionCargaPractica"
+	_estacion = estacion
 	escena.add_child(estacion)
 	estacion.global_position = Vector3(-28.0, 0.0, -3.6)
 	estacion.global_rotation = Vector3.ZERO

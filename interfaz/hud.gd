@@ -2,7 +2,8 @@ class_name HUD
 extends CanvasLayer
 
 @onready var etiqueta_bateria: Label = $Contenedor/EtiquetaBateria as Label
-@onready var barra_bateria: ProgressBar = $Contenedor/BarraBateria as ProgressBar
+@onready var barra_bateria: TextureProgressBar = $Contenedor/BarraBateria as TextureProgressBar
+@onready var texto_porcentaje_bateria: Label = $Contenedor/BarraBateria/PorcentajeBateria as Label
 @onready var barra_estres: ProgressBar = $Contenedor/BarraEstres as ProgressBar
 @onready var _aviso_metro: PanelContainer = $Contenedor/AvisoMetro
 @onready var _tiempo_aviso_metro: Timer = $TiempoAvisoMetro
@@ -31,7 +32,6 @@ func _ready() -> void:
 	barra_bateria.min_value = 0.0
 	barra_bateria.max_value = 100.0
 	barra_bateria.value = 100.0
-	barra_bateria.custom_minimum_size = Vector2(390.0, 22.0)
 	barra_bateria.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 
 	barra_estres.min_value = 0.0
@@ -204,6 +204,8 @@ func _actualizar_barras(delta: float = 0.0) -> void:
 	if tiene:
 		var bat: float = _leer_bateria()
 		barra_bateria.value = bat
+		if texto_porcentaje_bateria != null:
+			texto_porcentaje_bateria.text = "%d%%" % int(round(bat))
 		_actualizar_indicador_descarga(bat, delta)
 	barra_estres.value = _leer_estres()
 
