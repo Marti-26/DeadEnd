@@ -5,6 +5,8 @@ const SHADER_LADRILLO: Shader = preload("res://assets/final/ladrillo_final.gdsha
 const ESCENA_MENU: String = "res://assets/menu_principal/menu_principal.tscn"
 const ANIMACION: String = "DeadEnd_Final"
 const ALTO_BASE: float = 648.0
+const TAMANO_TELEFONO: float = 1.17
+const MARGEN_TELEFONO: float = 60.0
 
 const CREMA: Color = Color(0.984, 0.945, 0.902)
 const ROSA: Color = Color(0.969, 0.714, 0.784)
@@ -16,7 +18,7 @@ const LUCES_OMNI: Dictionary = {
 	"LuzInterior_0": [Color(0.72, 0.82, 1.0), 1.4, 6.0],
 	"LuzInterior_1": [Color(0.72, 0.82, 1.0), 1.6, 7.0],
 	"ResplandorAnden": [Color(0.55, 0.75, 1.0), 2.2, 8.0],
-	"ReboteArbol": [Color(1.0, 0.72, 0.45), 0.8, 7.0],
+	"ReboteArbol": [Color(1.0, 0.78, 0.58), 0.6, 7.0],
 }
 
 @export var mensaje_mama: String = "¿Ya llegaste?"
@@ -32,6 +34,7 @@ const LUCES_OMNI: Dictionary = {
 @onready var gatita: TextureRect = $Interfaz/Gatita
 
 var _escala: float = 1.0
+var _escala_base: float = 1.0
 var _velo: ColorRect
 var _telefono: Control
 var _mensajes: VBoxContainer
@@ -51,10 +54,10 @@ func _ready() -> void:
 func _preparar_fondo() -> void:
 	var ambiente: Environment = entorno.environment
 	ambiente.tonemap_mode = Environment.TONE_MAPPER_AGX
-	ambiente.tonemap_exposure = 0.9
+	ambiente.tonemap_exposure = 0.85
 	ambiente.adjustment_enabled = true
 	ambiente.adjustment_contrast = 1.12
-	ambiente.adjustment_saturation = 1.15
+	ambiente.adjustment_saturation = 1.08
 	var camara: Camera3D = fondo.find_child("FinalCam", true, false) as Camera3D
 	if camara != null:
 		camara.make_current()
@@ -70,7 +73,7 @@ func _preparar_fondo() -> void:
 		for nodo: Node in fondo.find_children("*", "DirectionalLight3D", true, false):
 			sol = nodo as DirectionalLight3D
 	if sol != null:
-		sol.light_color = Color(1.0, 0.6, 0.32)
+		sol.light_color = Color(1.0, 0.69, 0.44)
 		sol.light_energy = 1.5
 		sol.shadow_enabled = true
 		sol.shadow_blur = 1.5
@@ -143,13 +146,20 @@ func _ladrillo(plano: int, color: Color, junta_color: Color, tamano: Vector2, de
 
 
 func _preparar_interfaz() -> void:
-	_escala = get_viewport().get_visible_rect().size.y / ALTO_BASE
+	_escala_base = get_viewport().get_visible_rect().size.y / ALTO_BASE
+	_escala = _escala_base * TAMANO_TELEFONO
 	var capa: CanvasLayer = $Interfaz
 	_telefono = Control.new()
 	_telefono.size = Vector2(250.0, 470.0) * _escala
 	_telefono.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	capa.add_child(_telefono)
-	_telefono.position = _posicion_telefono(false)
+	_telefono.anchor_left = 1.0
+	_telefono.anchor_right = 1.0
+	_telefono.anchor_top = 1.0
+	_telefono.anchor_bottom = 1.0
+	_telefono.offset_left = -_telefono.size.x - MARGEN_TELEFONO * _escala_base
+	_telefono.offset_right = -MARGEN_TELEFONO * _escala_base
+	_colocar_telefono(false)
 
 	var cuerpo: Panel = Panel.new()
 	cuerpo.add_theme_stylebox_override("panel", _caja(CUERPO, 30.0, ROSA_FUERTE, 3))
@@ -221,6 +231,7 @@ func _preparar_interfaz() -> void:
 	enviar.add_child(flecha)
 
 	_final = _etiqueta("FIN\nDEAD END", 44, CREMA)
+	_final.add_theme_font_size_override("font_size", int(44.0 * _escala_base))
 	_final.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_final.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_final.modulate.a = 0.0
@@ -234,21 +245,37 @@ func _preparar_interfaz() -> void:
 	_final.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	_aviso = _etiqueta("presiona cualquier tecla", 16, ROSA)
+	_aviso.add_theme_font_size_override("font_size", int(16.0 * _escala_base))
 	_aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_aviso.modulate.a = 0.0
 	_velo.add_child(_aviso)
 	_aviso.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	_aviso.offset_top = -70.0 * _escala
-	_aviso.offset_bottom = -40.0 * _escala
-	_aviso.offset_left = -200.0 * _escala
-	_aviso.offset_right = 200.0 * _escala
+	_aviso.offset_top = -70.0 * _escala_base
+	_aviso.offset_bottom = -40.0 * _escala_base
+	_aviso.offset_left = -200.0 * _escala_base
+	_aviso.offset_right = 200.0 * _escala_base
 
 
-func _posicion_telefono(visible_en_pantalla: bool) -> Vector2:
-	var vista: Vector2 = get_viewport().get_visible_rect().size
-	var x: float = vista.x - _telefono.size.x - 70.0 * _escala
-	var y: float = vista.y - _telefono.size.y - 40.0 * _escala if visible_en_pantalla else vista.y + 20.0
-	return Vector2(x, y)
+func _offsets_telefono(visible_en_pantalla: bool) -> Vector2:
+	var alto: float = _telefono.size.y
+	if visible_en_pantalla:
+		var abajo: float = -24.0 * _escala_base
+		return Vector2(abajo - alto, abajo)
+	return Vector2(20.0, 20.0 + alto)
+
+
+func _colocar_telefono(visible_en_pantalla: bool) -> void:
+	var o: Vector2 = _offsets_telefono(visible_en_pantalla)
+	_telefono.offset_top = o.x
+	_telefono.offset_bottom = o.y
+
+
+func _mover_telefono(visible_en_pantalla: bool, duracion: float, transicion: Tween.TransitionType, suavizado: Tween.EaseType) -> Tween:
+	var o: Vector2 = _offsets_telefono(visible_en_pantalla)
+	var movimiento: Tween = create_tween().set_trans(transicion).set_ease(suavizado)
+	movimiento.tween_property(_telefono, "offset_top", o.x, duracion)
+	movimiento.parallel().tween_property(_telefono, "offset_bottom", o.y, duracion)
+	return movimiento
 
 
 func _caja(color: Color, radio: float, borde: Color = Color.TRANSPARENT, grosor: int = 0) -> StyleBoxFlat:
@@ -310,8 +337,7 @@ func _secuencia() -> void:
 	entrada.tween_property(_velo, "color:a", 0.0, 1.6)
 	await _esperar(espera_inicial)
 
-	var subir: Tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	subir.tween_property(_telefono, "position", _posicion_telefono(true), 0.7)
+	var subir: Tween = _mover_telefono(true, 0.7, Tween.TRANS_BACK, Tween.EASE_OUT)
 	await subir.finished
 	await _esperar(0.6)
 
@@ -339,8 +365,7 @@ func _secuencia() -> void:
 	_mensajes.add_child(leido)
 	await _esperar(2.6)
 
-	var bajar: Tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	bajar.tween_property(_telefono, "position", _posicion_telefono(false), 0.8)
+	_mover_telefono(false, 0.8, Tween.TRANS_SINE, Tween.EASE_IN)
 	await _esperar(3.0)
 
 	_velo.color = Color(0.02, 0.03, 0.05, 0.0)
