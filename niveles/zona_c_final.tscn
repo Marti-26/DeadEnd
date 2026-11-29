@@ -37,7 +37,6 @@
 [ext_resource type="PackedScene" path="res://objetos/torniquete_anden.tscn" id="35_ejxki"]
 [ext_resource type="PackedScene" path="res://objetos/escaleras_salida.tscn" id="36_feknk"]
 
-
 [sub_resource type="BoxShape3D" id="ZC_SueloContinuo"]
 size = Vector3(80, 0.4, 9.8)
 
@@ -474,16 +473,8 @@ ambient_light_energy = 0.08
 reflected_light_source = 1
 ssao_enabled = true
 
-[sub_resource type="CapsuleShape3D" id="ZC_Capsula"]
-radius = 0.35
-height = 1.75
-
-[sub_resource type="BoxShape3D" id="ZC_CruceTorniquetes"]
-size = Vector3(1, 2, 9.8)
-
 [sub_resource type="Animation" id="Animation_Amanecer"]
 resource_name = "amanecer"
-length = 1.0
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -609,6 +600,13 @@ tracks/9/keys = {
 _data = {
 &"amanecer": SubResource("Animation_Amanecer")
 }
+
+[sub_resource type="CapsuleShape3D" id="ZC_Capsula"]
+radius = 0.35
+height = 1.75
+
+[sub_resource type="BoxShape3D" id="ZC_CruceTorniquetes"]
+size = Vector3(1, 2, 9.8)
 
 [node name="ZonaCFinal" type="Node3D" unique_id=990845547]
 script = ExtResource("1_7nfks")
@@ -1796,10 +1794,8 @@ fijar_encuadre_en_limite = true
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1441288618]
 environment = SubResource("Environment_1vivr")
 
-[node name="Amanecer" type="AnimationPlayer" parent="."]
-libraries = {
-&"": SubResource("AnimationLibrary_Amanecer")
-}
+[node name="Amanecer" type="AnimationPlayer" parent="." unique_id=1269461109]
+libraries/ = SubResource("AnimationLibrary_Amanecer")
 
 [node name="Luces" type="Node3D" parent="." unique_id=1634789228]
 
@@ -1986,3 +1982,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.5)
 
 [node name="EscalerasSalida" parent="." unique_id=548696222 instance=ExtResource("36_feknk")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 0, 1.2)
+
+[connection signal="body_entered" from="EscalerasSalida/Meta" to="." method="_on_salida_superficie_body_entered"]

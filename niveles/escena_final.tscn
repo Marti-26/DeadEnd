@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://niveles/escena_final.gd" id="1_final"]
+[ext_resource type="PackedScene" path="res://assets/final/deadend_final.glb" id="2_fondo"]
+[ext_resource type="AudioStream" path="res://Sonidos/Efectos/Celular.mp3" id="3_mensaje"]
+[ext_resource type="AudioStream" path="res://Sonidos/Efectos/linterna.wav" id="4_tecla"]
+[ext_resource type="AudioStream" path="res://Sonidos/Final/murmullo_anden.wav" id="5_ambiente"]
+
+[sub_resource type="Environment" id="Environment_final"]
+background_mode = 1
+background_color = Color(0.55, 0.66, 0.86, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.3, 0.4, 0.72, 1)
+ambient_light_energy = 0.35
+glow_enabled = true
+glow_intensity = 0.5
+glow_bloom = 0.05
+glow_hdr_threshold = 1.1
+
+[node name="EscenaFinal" type="Node"]
+script = ExtResource("1_final")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_final")
+
+[node name="Fondo" parent="." instance=ExtResource("2_fondo")]
+
+[node name="Ambiente" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_ambiente")
+volume_db = -16.0
+autoplay = true
+
+[node name="SonidoMensaje" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_mensaje")
+volume_db = -4.0
+
+[node name="SonidoTecla" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_tecla")
+volume_db = -16.0
+
+[node name="Interfaz" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="Gatita" type="TextureRect" parent="Interfaz"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -380.0
+offset_top = -420.0
+offset_right = -40.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
