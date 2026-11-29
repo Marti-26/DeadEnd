@@ -15,6 +15,7 @@ extends Node3D
 @onready var anuncio_metro: AudioStreamPlayer = $AnuncioMetro
 @onready var metro: Metro = $MetroLlegada
 
+const ESCENA_FINAL: String = "res://niveles/escena_final.tscn"
 const X_INICIAL_ANDEN: float = -32.0
 const DISTANCIA_TRANSICION_LUZ: float = 16.0
 const BALDOSA_OSCURA: Color = Color(0.13, 0.18, 0.21)
@@ -280,21 +281,13 @@ func _on_salida_superficie_body_entered(cuerpo: Node3D) -> void:
 	fondo.color = Color(1.0, 0.91, 0.74, 0.0)
 	capa.add_child(fondo)
 	fondo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var mensaje := Label.new()
-	mensaje.text = "FIN\nDEAD END"
-	mensaje.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	mensaje.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	mensaje.add_theme_font_size_override("font_size", 44)
-	mensaje.modulate.a = 0.0
-	fondo.add_child(mensaje)
-	mensaje.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var cierre := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	cierre.tween_property(destello, "modulate:a", 1.0, 0.55)
 	cierre.parallel().tween_property(luz_salida, "light_energy", 3.5, 0.55)
-	cierre.parallel().tween_property(fondo, "color:a", 0.78, 0.55)
-	cierre.tween_interval(0.16)
-	cierre.tween_property(fondo, "color", Color(0.02, 0.03, 0.05), 0.75)
-	cierre.parallel().tween_property(mensaje, "modulate:a", 1.0, 0.75)
+	cierre.parallel().tween_property(fondo, "color:a", 1.0, 0.9)
+	cierre.tween_interval(0.2)
+	await cierre.finished
+	get_tree().change_scene_to_file(ESCENA_FINAL)
 
 
 func _cerrar_borde_anden() -> void:
