@@ -15,6 +15,10 @@ run/main_scene="res://assets/menu_principal/menu_principal.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
+[audio]
+
+buses/default_bus_layout="res://Sonidos/ProgramacionDeSonidos/default_bus_layout.tres"
+
 [autoload]
 
 Partida="*res://archivos globales/partida.gd"

@@ -9,6 +9,7 @@ var activada: bool = false
 var material_pantalla: ShaderMaterial
 
 @onready var mensaje := get_node_or_null("Activado") as Label3D
+@onready var sonido_activacion: AudioStreamPlayer3D = $SonidoActivacion
 @onready var jugador := get_tree().get_first_node_in_group(Grupos.JUGADOR) as Personaje
 @onready var interaccion := jugador.get_node_or_null("Interactuar") as Interactuar if jugador != null else null
 
@@ -58,6 +59,7 @@ func usar() -> void:
 
 	Partida.activar_terminal(numero_terminal)
 	_mostrar_activado()
+	sonido_activacion.play()
 
 
 func _mostrar_activado() -> void:

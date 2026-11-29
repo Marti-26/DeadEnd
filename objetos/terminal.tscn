@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bjwxkaxpj8ksj" path="res://objetos/terminal.gd" id="1_terminal"]
 [ext_resource type="FontFile" uid="uid://cdufsefxihski" path="res://assets/font/ShareTechMono-Regular.ttf" id="2_fuente"]
+[ext_resource type="AudioStream" path="res://Sonidos/Efectos/activar_terminal.wav" id="3_activacion"]
 
 
 [sub_resource type="StandardMaterial3D" id="Metal"]
@@ -73,3 +74,10 @@ text = "Activado"
 font = ExtResource("2_fuente")
 font_size = 88
 outline_size = 0
+
+[node name="SonidoActivacion" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("3_activacion")
+volume_db = -8.0
+unit_size = 3.0
+max_distance = 12.0
+bus = &"Juego"
