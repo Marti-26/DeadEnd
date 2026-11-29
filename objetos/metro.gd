@@ -360,7 +360,7 @@ func _cambiar(nuevo: Estado) -> void:
 			if escena_actual != null and "zona_b" in escena_actual.scene_file_path.to_lower():
 				var hud: Node = get_tree().get_first_node_in_group(Grupos.GRUPO_HUD)
 				if hud != null and hud.has_method("mostrar_banner_ubicacion"):
-					hud.mostrar_banner_ubicacion("ESTACIÓN TERMINAL — ANDÉN (ZONA B)")
+					hud._determinar_y_mostrar_ubicacion(true)
 		llego.emit()
 	elif estado == Estado.FUERA:
 		se_fue.emit()
