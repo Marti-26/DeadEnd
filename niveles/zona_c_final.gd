@@ -3,34 +3,34 @@ extends Node3D
 @onready var personaje: CharacterBody3D = $Personaje
 @onready var luces: Node3D = $Luces
 @onready var ambiente: WorldEnvironment = $WorldEnvironment
+@onready var amanecer: AnimationPlayer = $Amanecer
 @onready var estacion: Node3D = $Estacion
 @onready var destello: Sprite3D = $EscalerasSalida/Destello
 @onready var luz_salida: OmniLight3D = $EscalerasSalida/LuzExteriorLateral
 
 @onready var letrero_exit: Node3D = $Estacion/LetreroExitUnico/CartelExitPixel
+@onready var inicio_luz: float = letrero_exit.global_position.x
+@onready var fin_luz: float = inicio_luz + DISTANCIA_TRANSICION_LUZ
 @onready var murmullo_anden: AudioStreamPlayer = $MurmulloAnden
 @onready var anuncio_metro: AudioStreamPlayer = $AnuncioMetro
 @onready var metro: Metro = $MetroLlegada
 
-const INICIO_LUZ: float = -32.0
-const FIN_LUZ: float = 34.0
+const X_INICIAL_ANDEN: float = -32.0
+const DISTANCIA_TRANSICION_LUZ: float = 16.0
 const BALDOSA_OSCURA: Color = Color(0.13, 0.18, 0.21)
-const BALDOSA_DORADA: Color = Color(0.4, 0.5, 0.55)
+const BALDOSA_DORADA: Color = Color(0.42, 0.40, 0.37)
 const JUNTA_OSCURA: Color = Color(0.05, 0.07, 0.09)
-const JUNTA_DORADA: Color = Color(0.13, 0.17, 0.2)
+const JUNTA_DORADA: Color = Color(0.14, 0.13, 0.12)
 const PARED_OSCURA: Color = Color(0.14, 0.21, 0.24)
-const PARED_DORADA: Color = Color(0.36, 0.48, 0.53)
+const PARED_DORADA: Color = Color(0.39, 0.37, 0.34)
 const PARED_JUNTA_OSCURA: Color = Color(0.05, 0.08, 0.1)
-const PARED_JUNTA_DORADA: Color = Color(0.12, 0.17, 0.2)
+const PARED_JUNTA_DORADA: Color = Color(0.13, 0.12, 0.11)
 const VENTANA_DORADA: Color = Color(0.8, 0.91, 0.97)
 const LUZ_VENTANA: Color = Color(0.82, 0.93, 1.0)
 const PARTELUZ_DORADO: Color = Color(0.22, 0.29, 0.33)
-const AMBIENTE_INICIO: Color = Color(0.35, 0.5, 0.62)
-const AMBIENTE_FIN: Color = Color(0.86, 0.84, 0.76)
-const LUZ_FRIA: Color = Color(0.72, 0.85, 1.0)
 const RAYO_FRIO: Color = Color(0.72, 0.88, 1.0)
-const RAYO_SOL: Color = Color(1.0, 0.84, 0.55)
-const LUZ_SOLEADA: Color = Color(1.0, 0.87, 0.66)
+const RAYO_SOL: Color = Color(1.0, 0.91, 0.76)
+const LUZ_SOLEADA: Color = Color(1.0, 0.93, 0.82)
 const DIRECCION_SOL: Vector3 = Vector3(0.32, -0.78, 0.54)
 const SHADER_RAYO_AMANECER: String = """
 shader_type spatial;
@@ -47,16 +47,16 @@ float r2(vec2 p) {
 	return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), u.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), u.x), u.y);
 }
 void fragment() {
-	float lados = smoothstep(0.0, 0.22, UV.x) * smoothstep(0.0, 0.22, 1.0 - UV.x);
+	float lados = smoothstep(0.0, 0.36, UV.x) * smoothstep(0.0, 0.36, 1.0 - UV.x);
 	float valor;
 	if (en_piso) {
-		float largo = smoothstep(0.0, 0.3, UV.y) * smoothstep(0.0, 0.3, 1.0 - UV.y);
-		valor = lados * largo * 0.55;
+		float largo = smoothstep(0.0, 0.42, UV.y) * smoothstep(0.0, 0.42, 1.0 - UV.y);
+		valor = lados * largo * 0.46;
 	} else {
 		float caida = pow(1.0 - UV.y, 1.2) * smoothstep(0.0, 0.06, UV.y);
 		float hebras = 0.65 + 0.35 * r2(vec2(UV.x * 7.0 + tiempo * 0.05, UV.y * 1.5));
 		vec2 celda = floor(vec2(UV.x * 40.0, UV.y * 90.0 - tiempo * 2.0));
-		float polvo = step(0.992, h2(celda)) * 1.8;
+		float polvo = step(0.992, h2(celda)) * 1.2;
 		valor = lados * caida * (hebras * 0.32 + polvo * 0.5);
 	}
 	ALBEDO = color.rgb * valor * intensidad;
@@ -67,7 +67,7 @@ var baldosas: Array[Dictionary] = []
 var paredes: Array[Dictionary] = []
 var ventanas: Array[Dictionary] = []
 var parteluces: Array[Dictionary] = []
-var avance_maximo: float = INICIO_LUZ
+var avance_maximo: float = X_INICIAL_ANDEN
 var anuncio_reproducido := false
 var terminado: bool = false
 var _tiempo_luz: float = 0.0
@@ -112,10 +112,9 @@ const BORDE_FIN: float = -10.0
 const ANCHO_HUECO_PUERTA: float = 1.6
 
 func _ready() -> void:
-	ambiente.environment = ambiente.environment.duplicate(true)
 	ambiente.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	ambiente.environment.ambient_light_color = AMBIENTE_INICIO
-	ambiente.environment.ambient_light_energy = 0.08
+	amanecer.assigned_animation = &"amanecer"
+	amanecer.seek(0.0, true)
 	ambiente.environment.background_color = Color(0.02, 0.035, 0.055)
 	Partida.estres = 0.0
 	_ocultar_indicadores_hud.call_deferred()
@@ -139,7 +138,6 @@ func _ready() -> void:
 
 	for luz in luces.get_children():
 		if luz is OmniLight3D:
-			luz.light_color = LUZ_FRIA
 			energias[luz] = luz.light_energy * 0.8
 			luz.light_energy = 0.0
 
@@ -183,55 +181,52 @@ func _process(delta: float) -> void:
 	Partida.estres = 0.0
 	avance_maximo = maxf(avance_maximo, personaje.global_position.x)
 	_actualizar_audio_anden()
-	var progreso: float = smoothstep(INICIO_LUZ, FIN_LUZ, avance_maximo)
+	var progreso: float = smoothstep(inicio_luz, fin_luz, avance_maximo)
 
-	ambiente.environment.ambient_light_energy = lerpf(0.08, 0.55, progreso)
-	ambiente.environment.ambient_light_color = AMBIENTE_INICIO.lerp(AMBIENTE_FIN, progreso)
+	amanecer.seek(progreso * amanecer.current_animation_length, true)
 	_tiempo_luz += delta
 	_actualizar_atmosfera(progreso)
-	_actualizar_rayos()
+	_actualizar_rayos(progreso)
 
 	for luz in energias:
 		var cercania: float = smoothstep(-9.0, 7.0, avance_maximo - luz.global_position.x)
-		var intensidad: float = lerpf(0.65, 1.3, progreso)
+		var intensidad: float = lerpf(0.65, 1.12, progreso)
 		var respiro: float = 1.0 - 0.035 * (1.0 - progreso) * (0.5 + 0.5 * sin(_tiempo_luz * 1.3 + luz.global_position.x))
 		var objetivo: float = energias[luz] * cercania * intensidad * respiro
-		var sol: float = smoothstep(4.0, FIN_LUZ, luz.global_position.x) * progreso
-		luz.light_color = LUZ_FRIA.lerp(LUZ_SOLEADA, sol)
 		luz.light_energy = move_toward(luz.light_energy, objetivo, delta * 2.5)
 
 	for baldosa in baldosas:
-		var tramo: float = smoothstep(-16.0, FIN_LUZ, baldosa["x"])
+		var tramo: float = smoothstep(inicio_luz, fin_luz, baldosa["x"])
 		var cercania: float = smoothstep(-10.0, 6.0, avance_maximo - baldosa["x"])
-		var objetivo: float = tramo * cercania
+		var objetivo: float = minf(progreso, tramo * cercania)
 		baldosa["mezcla"] = move_toward(baldosa["mezcla"], objetivo, delta * 0.65)
 		var material: ShaderMaterial = baldosa["material"]
 		material.set_shader_parameter("color_ladrillo", BALDOSA_OSCURA.lerp(BALDOSA_DORADA, baldosa["mezcla"]))
 		material.set_shader_parameter("color_junta", JUNTA_OSCURA.lerp(JUNTA_DORADA, baldosa["mezcla"]))
 
 	for pared in paredes:
-		var tramo: float = smoothstep(-16.0, FIN_LUZ, pared["x"])
+		var tramo: float = smoothstep(inicio_luz, fin_luz, pared["x"])
 		var cercania: float = smoothstep(-10.0, 6.0, avance_maximo - pared["x"])
-		var objetivo: float = tramo * cercania
+		var objetivo: float = minf(progreso, tramo * cercania)
 		pared["mezcla"] = move_toward(pared["mezcla"], objetivo, delta * 0.65)
 		var material: ShaderMaterial = pared["material"]
 		material.set_shader_parameter("color_ladrillo", PARED_OSCURA.lerp(PARED_DORADA, pared["mezcla"]))
 		material.set_shader_parameter("color_junta", PARED_JUNTA_OSCURA.lerp(PARED_JUNTA_DORADA, pared["mezcla"]))
 
 	for ventana in ventanas:
-		var tramo: float = smoothstep(-16.0, FIN_LUZ, ventana["x"])
+		var tramo: float = smoothstep(inicio_luz, fin_luz, ventana["x"])
 		var cercania: float = smoothstep(-10.0, 6.0, avance_maximo - ventana["x"])
-		var objetivo: float = tramo * cercania
+		var objetivo: float = minf(progreso, tramo * cercania)
 		ventana["mezcla"] = move_toward(ventana["mezcla"], objetivo, delta * 0.65)
 		var material: StandardMaterial3D = ventana["material"]
 		material.albedo_color = ventana["inicial"].lerp(VENTANA_DORADA, ventana["mezcla"])
 		material.emission_energy_multiplier = 0.9 * ventana["mezcla"]
-		material.emission = LUZ_VENTANA.lerp(LUZ_SOLEADA, smoothstep(6.0, FIN_LUZ, float(ventana["x"])) * ventana["mezcla"])
+		material.emission = LUZ_VENTANA.lerp(LUZ_SOLEADA, ventana["mezcla"])
 
 	for parteluz in parteluces:
-		var tramo: float = smoothstep(-16.0, FIN_LUZ, parteluz["x"])
+		var tramo: float = smoothstep(inicio_luz, fin_luz, parteluz["x"])
 		var cercania: float = smoothstep(-10.0, 6.0, avance_maximo - parteluz["x"])
-		var objetivo: float = tramo * cercania
+		var objetivo: float = minf(progreso, tramo * cercania)
 		parteluz["mezcla"] = move_toward(parteluz["mezcla"], objetivo, delta * 0.65)
 		var material: StandardMaterial3D = parteluz["material"]
 		material.albedo_color = parteluz["inicial"].lerp(PARTELUZ_DORADO, parteluz["mezcla"])
@@ -368,8 +363,8 @@ func _preparar_atmosfera() -> void:
 
 func _actualizar_atmosfera(progreso: float) -> void:
 	var entorno: Environment = ambiente.environment
-	entorno.tonemap_exposure = lerpf(1.25, 1.6, progreso)
-	entorno.glow_intensity = lerpf(0.3, 0.5, progreso)
+	entorno.tonemap_exposure = lerpf(1.25, 1.4, progreso)
+	entorno.glow_intensity = lerpf(0.3, 0.38, progreso)
 	if luz_salida != null and not terminado:
 		luz_salida.light_energy = maxf(luz_salida.light_energy, lerpf(0.0, 0.6, smoothstep(0.55, 1.0, progreso)))
 
@@ -516,14 +511,14 @@ func _malla_rayo(inicio: Vector3, recorrido: Vector3, ancho: float) -> ArrayMesh
 	return malla
 
 
-func _actualizar_rayos() -> void:
+func _actualizar_rayos(progreso: float) -> void:
 	for r: Dictionary in _rayos:
 		var x: float = float(r["x"])
 		var mezcla: float = float(ventanas[int(r["ventana"])]["mezcla"])
 		var cercania: float = smoothstep(-12.0, 6.0, avance_maximo - x)
-		var calidez: float = smoothstep(-4.0, FIN_LUZ, x) * mezcla
-		var intensidad: float = 0.35 * cercania + (0.9 + 0.5 * calidez) * mezcla
-		var color: Color = RAYO_FRIO.lerp(RAYO_SOL, calidez * 0.9)
+		var tono_solar: float = minf(progreso, smoothstep(inicio_luz, fin_luz, x))
+		var intensidad: float = 0.35 * cercania + (0.75 + 0.22 * tono_solar * mezcla) * mezcla
+		var color: Color = RAYO_FRIO.lerp(RAYO_SOL, tono_solar)
 		for m: ShaderMaterial in r["materiales"]:
 			m.set_shader_parameter("intensidad", intensidad)
 			m.set_shader_parameter("color", color)

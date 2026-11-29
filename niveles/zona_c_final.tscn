@@ -465,10 +465,12 @@ size = Vector3(18.4, 0.05, 0.07)
 size = Vector3(18.4, 2, 0.3)
 
 [sub_resource type="Environment" id="Environment_1vivr"]
+resource_local_to_scene = true
 background_mode = 1
 background_color = Color(0.035, 0.045, 0.065, 1)
 ambient_light_source = 2
-ambient_light_energy = 0.0
+ambient_light_color = Color(0.35, 0.5, 0.62, 1)
+ambient_light_energy = 0.08
 reflected_light_source = 1
 ssao_enabled = true
 
@@ -478,6 +480,135 @@ height = 1.75
 
 [sub_resource type="BoxShape3D" id="ZC_CruceTorniquetes"]
 size = Vector3(1, 2, 9.8)
+
+[sub_resource type="Animation" id="Animation_Amanecer"]
+resource_name = "amanecer"
+length = 1.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("WorldEnvironment:environment:ambient_light_color")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(0.35, 0.5, 0.62, 1), Color(0.94, 0.89, 0.8, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Luces/Luz1:light_color")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(0.72, 0.85, 1, 1), Color(1, 0.91, 0.75, 1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Luces/Luz2:light_color")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(0.72, 0.85, 1, 1), Color(1, 0.91, 0.75, 1)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Luces/Luz3:light_color")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(0.72, 0.85, 1, 1), Color(1, 0.91, 0.75, 1)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Luces/Luz4:light_color")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(0.72, 0.85, 1, 1), Color(1, 0.91, 0.75, 1)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Luces/Luz5:light_color")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(0.72, 0.85, 1, 1), Color(1, 0.91, 0.75, 1)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Luces/Luz6:light_color")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(0.72, 0.85, 1, 1), Color(1, 0.91, 0.75, 1)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("WorldEnvironment:environment:ambient_light_energy")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.08, 0.54]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Luces/LuzCamino4:light_color")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(0.72, 0.85, 1, 1), Color(1, 0.93, 0.82, 1)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Luces/LuzCamino5:light_color")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(0.72, 0.85, 1, 1), Color(1, 0.92, 0.78, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_Amanecer"]
+_data = {
+&"amanecer": SubResource("Animation_Amanecer")
+}
 
 [node name="ZonaCFinal" type="Node3D" unique_id=990845547]
 script = ExtResource("1_7nfks")
@@ -1665,81 +1796,86 @@ fijar_encuadre_en_limite = true
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1441288618]
 environment = SubResource("Environment_1vivr")
 
+[node name="Amanecer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_Amanecer")
+}
+
 [node name="Luces" type="Node3D" parent="." unique_id=1634789228]
 
 [node name="LuzCamino1" type="OmniLight3D" parent="Luces" unique_id=539113866]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 3.4, -1)
-light_color = Color(1, 0.86, 0.65, 1)
+light_color = Color(0.72, 0.85, 1, 1)
 light_energy = 0.3
 omni_range = 9.0
 omni_attenuation = 1.7
 
 [node name="LuzCamino2" type="OmniLight3D" parent="Luces" unique_id=1219834206]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 3.4, -1)
-light_color = Color(1, 0.86, 0.65, 1)
+light_color = Color(0.72, 0.85, 1, 1)
 light_energy = 0.42
 omni_range = 9.0
 omni_attenuation = 1.7
 
 [node name="LuzCamino3" type="OmniLight3D" parent="Luces" unique_id=1674092570]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 3.4, -1)
-light_color = Color(1, 0.86, 0.65, 1)
+light_color = Color(0.72, 0.85, 1, 1)
 light_energy = 0.55
 omni_range = 9.0
 omni_attenuation = 1.7
 
 [node name="LuzCamino4" type="OmniLight3D" parent="Luces" unique_id=1909463758]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 3.4, -1)
-light_color = Color(1, 0.86, 0.65, 1)
+light_color = Color(0.72, 0.85, 1, 1)
 light_energy = 0.7
 omni_range = 9.0
 omni_attenuation = 1.7
 
 [node name="LuzCamino5" type="OmniLight3D" parent="Luces" unique_id=1629445382]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, -1)
-light_color = Color(1, 0.86, 0.65, 1)
+light_color = Color(0.72, 0.85, 1, 1)
 light_energy = 0.85
 omni_range = 9.0
 omni_attenuation = 1.7
 
 [node name="Luz1" type="OmniLight3D" parent="Luces" unique_id=826846716]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3.5, -1)
-light_color = Color(1, 0.8784314, 0.6392157, 1)
+light_color = Color(0.72, 0.85, 1, 1)
 light_energy = 0.35
 omni_range = 6.5
 omni_attenuation = 1.5
 
 [node name="Luz2" type="OmniLight3D" parent="Luces" unique_id=1079173366]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 3.5, -1)
-light_color = Color(1, 0.8352941, 0.56078434, 1)
+light_color = Color(0.72, 0.85, 1, 1)
 light_energy = 0.7
 omni_range = 9.0
 omni_attenuation = 1.5
 
 [node name="Luz3" type="OmniLight3D" parent="Luces" unique_id=1700853268]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 3.5, -1)
-light_color = Color(1, 0.80784315, 0.5019608, 1)
+light_color = Color(0.72, 0.85, 1, 1)
 light_energy = 1.2
 omni_range = 9.0
 omni_attenuation = 1.5
 
 [node name="Luz4" type="OmniLight3D" parent="Luces" unique_id=1274296835]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 3.5, -1)
-light_color = Color(1, 0.78039217, 0.41960785, 1)
+light_color = Color(0.72, 0.85, 1, 1)
 light_energy = 1.8
 omni_range = 9.0
 omni_attenuation = 1.5
 
 [node name="Luz5" type="OmniLight3D" parent="Luces" unique_id=678422617]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 3.5, -1)
-light_color = Color(1, 0.79607844, 0.4627451, 1)
+light_color = Color(0.72, 0.85, 1, 1)
 light_energy = 2.5
 omni_range = 9.0
 omni_attenuation = 1.5
 
 [node name="Luz6" type="OmniLight3D" parent="Luces" unique_id=172909524]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 3.5, -1)
-light_color = Color(1, 0.88235295, 0.6392157, 1)
+light_color = Color(0.72, 0.85, 1, 1)
 light_energy = 3.2
 omni_range = 9.0
 omni_attenuation = 1.5
