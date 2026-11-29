@@ -1,47 +1,47 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://fi0lv631d5lb"]
 
-[ext_resource type="Script" path="res://niveles/escena_final.gd" id="1_final"]
-[ext_resource type="PackedScene" path="res://assets/final/deadend_final.glb" id="2_fondo"]
-[ext_resource type="AudioStream" path="res://Sonidos/Efectos/Celular.mp3" id="3_mensaje"]
-[ext_resource type="AudioStream" path="res://Sonidos/Efectos/linterna.wav" id="4_tecla"]
-[ext_resource type="AudioStream" path="res://Sonidos/Final/murmullo_anden.wav" id="5_ambiente"]
+[ext_resource type="Script" uid="uid://5y38a30u05gp" path="res://niveles/escena_final.gd" id="1_final"]
+[ext_resource type="PackedScene" uid="uid://bdvy1aeo0icv7" path="res://assets/final/deadend_final.glb" id="2_fondo"]
+[ext_resource type="AudioStream" uid="uid://xesjpdslfwad" path="res://Sonidos/Efectos/Celular.mp3" id="3_mensaje"]
+[ext_resource type="AudioStream" uid="uid://bkiffdughthbl" path="res://Sonidos/Efectos/linterna.wav" id="4_tecla"]
+[ext_resource type="AudioStream" uid="uid://cq14q0xmps1i3" path="res://Sonidos/Final/murmullo_anden.wav" id="5_ambiente"]
 
 [sub_resource type="Environment" id="Environment_final"]
 background_mode = 1
 background_color = Color(0.55, 0.66, 0.86, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.3, 0.4, 0.72, 1)
+ambient_light_color = Color(0.32, 0.42, 0.74, 1)
 ambient_light_energy = 0.35
 glow_enabled = true
 glow_intensity = 0.5
 glow_bloom = 0.05
 glow_hdr_threshold = 1.1
 
-[node name="EscenaFinal" type="Node"]
+[node name="EscenaFinal" type="Node" unique_id=2093705458]
 script = ExtResource("1_final")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=234958455]
 environment = SubResource("Environment_final")
 
-[node name="Fondo" parent="." instance=ExtResource("2_fondo")]
+[node name="Fondo" parent="." unique_id=1902275601 instance=ExtResource("2_fondo")]
 
-[node name="Ambiente" type="AudioStreamPlayer" parent="."]
+[node name="Ambiente" type="AudioStreamPlayer" parent="." unique_id=968022930]
 stream = ExtResource("5_ambiente")
 volume_db = -16.0
 autoplay = true
 
-[node name="SonidoMensaje" type="AudioStreamPlayer" parent="."]
+[node name="SonidoMensaje" type="AudioStreamPlayer" parent="." unique_id=1429894309]
 stream = ExtResource("3_mensaje")
 volume_db = -4.0
 
-[node name="SonidoTecla" type="AudioStreamPlayer" parent="."]
+[node name="SonidoTecla" type="AudioStreamPlayer" parent="." unique_id=1078362834]
 stream = ExtResource("4_tecla")
 volume_db = -16.0
 
-[node name="Interfaz" type="CanvasLayer" parent="."]
+[node name="Interfaz" type="CanvasLayer" parent="." unique_id=79278017]
 layer = 5
 
-[node name="Gatita" type="TextureRect" parent="Interfaz"]
+[node name="Gatita" type="TextureRect" parent="Interfaz" unique_id=101271972]
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
