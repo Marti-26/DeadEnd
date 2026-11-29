@@ -72,6 +72,8 @@ var anuncio_reproducido := false
 var terminado: bool = false
 var _tiempo_luz: float = 0.0
 var _rayos: Array[Dictionary] = []
+var _pasajeros_idle: Array[Dictionary] = []
+const DURACION_IDLE: float = 0.62
 
 const Z_BORDE_ORIGINAL: float = 5.85
 const POSICIONES_X: Dictionary = {
@@ -175,6 +177,7 @@ func _ready() -> void:
 				parteluces.append({"material": material, "x": nodo.global_position.x, "mezcla": 0.0, "inicial": material.albedo_color})
 
 func _process(delta: float) -> void:
+	_animar_pasajeros(delta)
 	if terminado:
 		return
 
@@ -532,6 +535,24 @@ func _quitar_pasajeros_de_pie() -> void:
 	for hijo: Node in grupo.get_children():
 		if hijo is Sprite3D:
 			hijo.queue_free()
+	for nodo: Node in estacion.find_children("*", "Sprite3D", true, false):
+		var sprite: Sprite3D = nodo as Sprite3D
+		if sprite.get_parent() == grupo or sprite.texture == null:
+			continue
+		var ruta: String = sprite.texture.resource_path
+		var ruta_2: String = ""
+		if ruta.ends_with("_idle_frente_1.png"):
+			ruta_2 = ruta.trim_suffix("_1.png") + "_2.png"
+		elif ruta.ends_with("(1).png") and ruta.contains("_idle_frente_"):
+			ruta_2 = ruta.trim_suffix("(1).png") + "(2).png"
+		if ruta_2 == "" or not ResourceLoader.exists(ruta_2):
+			continue
+		_pasajeros_idle.append({
+			"sprite": sprite,
+			"texturas": [sprite.texture, load(ruta_2)],
+			"tiempo": randf_range(0.0, DURACION_IDLE),
+			"cuadro": 0,
+		})
 
 
 func _mejorar_escaleras() -> void:
@@ -648,3 +669,16 @@ func _extender_anden() -> void:
 		tramo.mesh = caja_tramo
 		tramo.position.x = fin_base - 0.02 + caja_tramo.size.x * 0.5
 		estacion.add_child(tramo)
+
+
+func _animar_pasajeros(delta: float) -> void:
+	for p: Dictionary in _pasajeros_idle:
+		var sprite: Sprite3D = p["sprite"]
+		if not is_instance_valid(sprite):
+			continue
+		p["tiempo"] = float(p["tiempo"]) + delta
+		if float(p["tiempo"]) < DURACION_IDLE:
+			continue
+		p["tiempo"] = float(p["tiempo"]) - DURACION_IDLE
+		p["cuadro"] = 1 - int(p["cuadro"])
+		sprite.texture = (p["texturas"] as Array)[int(p["cuadro"])]
