@@ -15,7 +15,7 @@ enum Estado { QUIETO, ACERCARSE, HABLAR, AVISO, GOLPE, RECARGA, HUIR }
 @export var tiempo_recarga = 1.0
 @export var senalar: Node3D
 @export var frases: Array[String] = [
-	"¿También te perdiste? La estación de carga de allá todavía funciona.",
+	"Otra vez tú. Empiezo a creer que me andas buscando. La estación de carga de allá todavía funciona.",
 	"Aquí arriba no entran. Bueno... casi nunca.",
 ]
 @export var nombre_dialogo = "CHICO"

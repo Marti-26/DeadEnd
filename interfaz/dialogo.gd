@@ -58,6 +58,19 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	cuadro.visible = false
 	cuadro.modulate.a = 0.0
+	cuadro.offset_left = -520.0
+	cuadro.offset_right = 520.0
+	cuadro.offset_top = -240.0
+	cuadro.offset_bottom = -36.0
+	nombre.add_theme_font_size_override("font_size", 25)
+	texto.add_theme_font_size_override("font_size", 34)
+	texto.custom_minimum_size = Vector2(0.0, 86.0)
+	var estilo_base: StyleBox = cuadro.get_theme_stylebox("panel")
+	if estilo_base != null:
+		estilo_base.content_margin_left = 32.0
+		estilo_base.content_margin_right = 32.0
+		estilo_base.content_margin_top = 18.0
+		estilo_base.content_margin_bottom = 24.0
 	_retrato = TextureRect.new()
 	_retrato.name = "Retrato"
 	_retrato.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -70,7 +83,7 @@ func _ready() -> void:
 	_aviso = Label.new()
 	_aviso.name = "AvisoCerrar"
 	_aviso.text = "[R]"
-	_aviso.add_theme_font_size_override("font_size", 16)
+	_aviso.add_theme_font_size_override("font_size", 21)
 	_aviso.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_aviso.visible = false
 	add_child(_aviso)
