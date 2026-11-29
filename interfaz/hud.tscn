@@ -36,12 +36,23 @@ corner_radius_bottom_left = 4
 script = ExtResource("1_hud")
 
 [node name="Contenedor" type="VBoxContainer" parent="." unique_id=1397373471]
-offset_left = 20.0
-offset_top = 20.0
-offset_right = 410.0
-offset_bottom = 128.0
+offset_left = 32.0
+offset_top = 29.0
+offset_right = 422.0
+offset_bottom = 209.0
 theme = ExtResource("2_tema")
 theme_override_constants/separation = 6
+
+[node name="EtiquetaEstres" type="Label" parent="Contenedor" unique_id=1386249960]
+layout_mode = 2
+text = "ESTRÉS"
+
+[node name="BarraEstres" type="ProgressBar" parent="Contenedor" unique_id=1675660878]
+custom_minimum_size = Vector2(390, 40)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_styles/background = SubResource("StyleBoxFondo")
+theme_override_styles/fill = SubResource("StyleBoxEstres")
 
 [node name="EtiquetaBateria" type="Label" parent="Contenedor" unique_id=1317538023]
 layout_mode = 2
@@ -76,17 +87,6 @@ theme_override_font_sizes/font_size = 17
 text = "100%"
 horizontal_alignment = 1
 vertical_alignment = 1
-
-[node name="EtiquetaEstres" type="Label" parent="Contenedor" unique_id=1386249960]
-layout_mode = 2
-text = "ESTRÉS"
-
-[node name="BarraEstres" type="ProgressBar" parent="Contenedor" unique_id=1675660878]
-custom_minimum_size = Vector2(390, 22)
-layout_mode = 2
-size_flags_horizontal = 0
-theme_override_styles/background = SubResource("StyleBoxFondo")
-theme_override_styles/fill = SubResource("StyleBoxEstres")
 
 [node name="AvisoMetro" type="PanelContainer" parent="Contenedor" unique_id=2109484686]
 layout_mode = 2

@@ -37,7 +37,6 @@ func _ready() -> void:
 	barra_estres.min_value = 0.0
 	barra_estres.max_value = 100.0
 	barra_estres.value = 0.0
-	barra_estres.custom_minimum_size = Vector2(390.0, 22.0)
 	barra_estres.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 
 	_buscar_referencias()
