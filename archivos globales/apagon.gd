@@ -155,12 +155,12 @@ func _parpadear(luz: Light3D, retraso: float) -> void:
 		t.tween_callback(_apagar_tubo.bind(luz))
 
 
-func _apagar_tubo(luz: Light3D) -> void:
+func _apagar_tubo(luz: Variant) -> void:
 	if is_instance_valid(luz):
 		(luz as LuzParpadeante).energia_base = 0.0
 
 
-func _cambiar(luz: Light3D, prendida: bool) -> void:
+func _cambiar(luz: Variant, prendida: bool) -> void:
 	if is_instance_valid(luz):
 		luz.visible = prendida
 

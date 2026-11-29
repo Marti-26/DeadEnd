@@ -4,7 +4,10 @@ extends Node
 signal viaje_zona_c_habilitado
 
 const ESCENA_INICIO: String = "res://niveles/zona_b.tscn"
+const ESCENA_NUEVA_PARTIDA: String = "res://main.tscn"
 const ESCENA_TUTORIAL: String = "res://niveles/tutorial.tscn"
+const ESCENA_FINAL: String = "res://niveles/zona_c_final.tscn"
+const MAX_INTENTOS: int = 3
 const LIMITE_ESTRES: float = 70.0
 const ESTRES_AL_VOLVER: float = 50.0
 const TOTAL_TERMINALES: int = 2
@@ -19,6 +22,7 @@ var encuentros_chico: int = 0
 var llegada: String = ""
 var guardado: Dictionary = {}
 var estacion_usada: bool = false
+var muertes: int = 0
 var _perdiendo: bool = false
 var _apagon = null
 var _velo: ColorRect = null
@@ -57,6 +61,16 @@ func activar_terminal(numero: int) -> void:
 			push_warning("Número de terminal inválido: " + str(numero))
 			return
 
+	var escena_actual: Node = get_tree().current_scene
+	if escena_actual != null and escena_actual.scene_file_path != ESCENA_TUTORIAL:
+		if guardado.is_empty():
+			guardado = {
+				"escena": ESCENA_INICIO,
+				"punto": "",
+				"celular_recogido": celular_recogido
+			}
+		_escribir_guardado()
+
 	if terminales_completadas():
 		aviso_metro_leido = false
 		print("AMBAS TERMINALES ACTIVADAS")
@@ -64,7 +78,7 @@ func activar_terminal(numero: int) -> void:
 		viaje_zona_c_habilitado.emit()
 
 func guardar_estado_personaje(p: Personaje) -> void:
-	if p == null:
+	if p == null or _perdiendo:
 		return
 
 	bateria = p.bateria
@@ -157,8 +171,6 @@ func guardar(punto: String) -> void:
 		"bateria": bateria,
 		"estres": estres,
 		"celular_recogido": celular_recogido,
-		"terminal_1_activada": terminal_1_activada,
-		"terminal_2_activada": terminal_2_activada,
 		"estacion_usada": estacion_usada
 	}
 	_escribir_guardado()
@@ -171,6 +183,10 @@ func guardar(punto: String) -> void:
 	)
 
 func _escribir_guardado() -> void:
+	if not guardado.is_empty():
+		guardado["muertes"] = muertes
+		guardado["terminal_1_activada"] = terminal_1_activada
+		guardado["terminal_2_activada"] = terminal_2_activada
 	var archivo: FileAccess = FileAccess.open(ARCHIVO_GUARDADO, FileAccess.WRITE)
 	if archivo == null:
 		push_warning("No se pudo escribir el guardado: " + ARCHIVO_GUARDADO)
@@ -193,6 +209,7 @@ func _leer_guardado() -> Dictionary:
 
 func nueva_partida() -> void:
 	guardado = {}
+	muertes = 0
 	bateria = -1.0
 	estres = 0.0
 	recuperando = false
@@ -203,6 +220,9 @@ func nueva_partida() -> void:
 	terminal_1_activada = false
 	terminal_2_activada = false
 	aviso_metro_leido = false
+	for clave: StringName in [&"tutorial_previo", &"paso_tutorial", &"logros_tutorial", &"posicion_vagon_final"]:
+		if has_meta(clave):
+			remove_meta(clave)
 
 
 func cargar_partida() -> bool:
@@ -211,6 +231,7 @@ func cargar_partida() -> bool:
 		return false
 	nueva_partida()
 	guardado = datos
+	muertes = clampi(int(datos.get("muertes", 0)), 0, MAX_INTENTOS - 1)
 	bateria = float(datos.get("bateria", -1.0))
 	estres = float(datos.get("estres", 0.0))
 	celular_recogido = bool(datos.get("celular_recogido", false))
@@ -222,13 +243,24 @@ func cargar_partida() -> bool:
 
 
 func perder(motivo: String = "estres") -> void:
-	if _perdiendo:
+	var escena_actual: Node = get_tree().current_scene
+	if _perdiendo or _ruta_pendiente != "" or escena_actual == null:
+		return
+	var ruta_actual: String = escena_actual.scene_file_path
+	if ruta_actual == ESCENA_FINAL:
 		return
 
 	_perdiendo = true
 	recuperando = false
+	muertes += 1
+	var intentos_restantes: int = MAX_INTENTOS - muertes
+	if intentos_restantes == 0:
+		guardado = {}
+		if FileAccess.file_exists(ARCHIVO_GUARDADO):
+			_escribir_guardado()
+	elif not guardado.is_empty():
+		_escribir_guardado()
 
-	var con_apagon: bool = true
 	if _apagon == null:
 		_apagon = preload("res://archivos globales/apagon.gd").new()
 		add_child(_apagon)
@@ -243,17 +275,19 @@ func perder(motivo: String = "estres") -> void:
 	elif motivo == "criatura":
 		titulo_muerte = "ATRAPADO"
 		texto_muerte = "Moriste porque la criatura te atrapó en la oscuridad."
+	if intentos_restantes == 0:
+		texto_muerte += "\nMuerte definitiva. Se perdió el progreso. La partida vuelve al inicio."
+	else:
+		texto_muerte += "\nIntentos restantes: %d de %d" % [intentos_restantes, MAX_INTENTOS]
 	await _mostrar_muerte(titulo_muerte, texto_muerte, 3.5)
 
-	var escena_actual: Node = get_tree().current_scene
-	if escena_actual != null and escena_actual.scene_file_path == ESCENA_TUTORIAL:
+	if intentos_restantes == 0:
+		nueva_partida()
+		cambiar_escena(ESCENA_NUEVA_PARTIDA)
+	elif ruta_actual == ESCENA_TUTORIAL:
 		estres = 0.0
 		cambiar_escena(ESCENA_TUTORIAL)
-		await _apagon.encender()
-		_perdiendo = false
-		return
-
-	if guardado.is_empty():
+	elif guardado.is_empty():
 		print("Perdió: vuelve al inicio")
 
 		bateria = -1.0
@@ -297,6 +331,8 @@ func perder(motivo: String = "estres") -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _perdiendo or get_tree().current_scene == null:
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key_event: InputEventKey = event as InputEventKey
 

@@ -2,7 +2,6 @@ extends Node
 
 const FUENTE_MENU: FontFile = preload("res://assets/font/Silkscreen/Silkscreen-Regular.ttf")
 const FUENTE_FLECHA: FontFile = preload("res://assets/font/DeadEndPixel.ttf")
-const ESCENA_JUEGO: String = "res://main.tscn"
 const SIMBOLOS: String = "#%&@$?!*/\\|<>~^=+"
 const TITULO: String = "DEAD END"
 const ALTO_BASE: float = 648.0
@@ -277,7 +276,7 @@ func _al_jugar() -> void:
 
 func _empezar() -> void:
 	Partida.nueva_partida()
-	Partida.cambiar_escena(ESCENA_JUEGO)
+	Partida.cambiar_escena(Partida.ESCENA_NUEVA_PARTIDA)
 
 
 func _pintar() -> void:
