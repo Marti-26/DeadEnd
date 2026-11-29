@@ -6,7 +6,7 @@
 [ext_resource type="AudioStream" uid="uid://bxhjxnadl1anh" path="res://Sonidos/Metro/Llegadaysalida.wav" id="4_llegada"]
 [ext_resource type="AudioStream" uid="uid://bgrvv462dtje2" path="res://Sonidos/Metro/Puertas.wav" id="5_puertas"]
 [ext_resource type="AudioStream" uid="uid://c6xn87qsspf2s" path="res://Sonidos/Jugador/meow2.mp3" id="6_meow"]
-
+[ext_resource type="FontFile" uid="uid://cdufsefxihski" path="res://assets/font/ShareTechMono-Regular.ttf" id="7_fuente"]
 
 [sub_resource type="Environment" id="Environment_Intro"]
 background_mode = 1
@@ -23,6 +23,12 @@ roughness = 0.45
 [sub_resource type="StandardMaterial3D" id="Mat_Techo"]
 albedo_color = Color(0.92, 0.88, 0.85, 1)
 roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="Mat_NeonTecho"]
+albedo_color = Color(0.5, 0.42, 1, 1)
+emission_enabled = true
+emission = Color(0.5, 0.42, 1, 1)
+emission_energy_multiplier = 0.0
 
 [sub_resource type="StandardMaterial3D" id="Mat_Pared"]
 albedo_color = Color(0.86, 0.78, 0.74, 1)
@@ -107,12 +113,6 @@ albedo_color = Color(0.48, 0.66, 0.44, 1)
 shading_mode = 0
 albedo_color = Color(0.8, 0.82, 0.83, 1)
 
-[sub_resource type="StandardMaterial3D" id="Mat_NeonTecho"]
-albedo_color = Color(0.5, 0.42, 1, 1)
-emission_enabled = true
-emission = Color(0.5, 0.42, 1, 1)
-emission_energy_multiplier = 0.0
-
 [sub_resource type="StandardMaterial3D" id="Mat_TunelFondo"]
 transparency = 1
 shading_mode = 0
@@ -133,23 +133,28 @@ transparency = 1
 shading_mode = 0
 albedo_color = Color(1, 0.55, 0.2, 0)
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_Subtitulos"]
-bg_color = Color(0.08, 0.06, 0.1, 0.88)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.85, 0.75, 0.7, 0.45)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slo16"]
+bg_color = Color(0.015, 0.035, 0.06, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.35, 0.9, 1, 0.75)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
+shadow_color = Color(0.2, 0.85, 1, 0.2)
+shadow_size = 12
 
 [sub_resource type="LabelSettings" id="LabelSettings_Narrativo"]
-font_size = 19
-font_color = Color(1, 0.98, 0.94, 1)
+font = ExtResource("7_fuente")
+font_size = 20
+font_color = Color(0.92, 0.98, 1, 1)
 outline_size = 2
-outline_color = Color(0, 0, 0, 0.7)
+outline_color = Color(0.02, 0.1, 0.15, 0.9)
+shadow_size = 4
+shadow_color = Color(0.25, 0.85, 1, 0.35)
 
 [sub_resource type="LabelSettings" id="LabelSettings_Saltar"]
 font_size = 13
@@ -159,7 +164,6 @@ outline_color = Color(0, 0, 0, 0.5)
 
 [node name="IntroVagon" type="Node3D" unique_id=674032148]
 script = ExtResource("1_intro")
-siguiente_escena = "res://interfaz/pantalla_carga.tscn"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=308417194]
 environment = SubResource("Environment_Intro")
@@ -639,7 +643,6 @@ size = Vector3(7.5, 0.08, 0.08)
 material = SubResource("Mat_Baranda")
 
 [node name="TunelOscuro" type="Node3D" parent="Vagon/PaisajeExterior" unique_id=1948201948]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="FondoTunel" type="CSGBox3D" parent="Vagon/PaisajeExterior/TunelOscuro" unique_id=1849102837]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.7, -0.35)
@@ -709,7 +712,7 @@ offset_right = 340.0
 offset_bottom = -35.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_styles/panel = SubResource("StyleBox_Subtitulos")
+theme_override_styles/panel = SubResource("StyleBoxFlat_slo16")
 
 [node name="MarginContainer" type="MarginContainer" parent="CanvasLayer/PanelNarrativo" unique_id=1821762651]
 layout_mode = 2
@@ -719,8 +722,9 @@ theme_override_constants/margin_right = 20
 theme_override_constants/margin_bottom = 10
 
 [node name="TextoNarrativo" type="Label" parent="CanvasLayer/PanelNarrativo/MarginContainer" unique_id=1853229122]
+custom_minimum_size = Vector2(600, 0)
 layout_mode = 2
-text = "..."
+text = ".................................."
 label_settings = SubResource("LabelSettings_Narrativo")
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -735,11 +739,13 @@ offset_top = 18.0
 offset_right = -20.0
 offset_bottom = 40.0
 grow_horizontal = 0
+theme_override_font_sizes/font_size = 18
 text = "Espacio / Enter para saltar"
 label_settings = SubResource("LabelSettings_Saltar")
 horizontal_alignment = 2
 
 [node name="FadeRect" type="ColorRect" parent="CanvasLayer" unique_id=283412491]
+visible = false
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
