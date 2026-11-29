@@ -5,6 +5,8 @@
 [ext_resource type="AudioStream" uid="uid://xesjpdslfwad" path="res://Sonidos/Efectos/Celular.mp3" id="3_mensaje"]
 [ext_resource type="AudioStream" uid="uid://bkiffdughthbl" path="res://Sonidos/Efectos/linterna.wav" id="4_tecla"]
 [ext_resource type="AudioStream" uid="uid://cq14q0xmps1i3" path="res://Sonidos/Final/murmullo_anden.wav" id="5_ambiente"]
+[ext_resource type="Texture2D" path="res://assets/gatita/gatita_final_1.png" id="6_gata1"]
+[ext_resource type="Texture2D" path="res://assets/gatita/gatita_final_2.png" id="7_gata2"]
 
 [sub_resource type="Environment" id="Environment_final"]
 background_mode = 1
@@ -17,6 +19,20 @@ glow_intensity = 0.5
 glow_bloom = 0.05
 glow_hdr_threshold = 1.1
 
+[sub_resource type="SpriteFrames" id="SpriteFrames_gatita"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_gata1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_gata2")
+}],
+"loop": true,
+"name": &"respirar",
+"speed": 1.2
+}]
+
 [node name="EscenaFinal" type="Node" unique_id=2093705458]
 script = ExtResource("1_final")
 
@@ -24,6 +40,17 @@ script = ExtResource("1_final")
 environment = SubResource("Environment_final")
 
 [node name="Fondo" parent="." unique_id=1902275601 instance=ExtResource("2_fondo")]
+
+[node name="Gatita" type="AnimatedSprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.16, 3.3)
+offset = Vector2(0, 351)
+pixel_size = 0.00236
+billboard = 2
+shaded = true
+alpha_cut = 1
+sprite_frames = SubResource("SpriteFrames_gatita")
+animation = &"respirar"
+autoplay = "respirar"
 
 [node name="Ambiente" type="AudioStreamPlayer" parent="." unique_id=968022930]
 stream = ExtResource("5_ambiente")
@@ -40,19 +67,3 @@ volume_db = -16.0
 
 [node name="Interfaz" type="CanvasLayer" parent="." unique_id=79278017]
 layer = 5
-
-[node name="Gatita" type="TextureRect" parent="Interfaz" unique_id=101271972]
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -380.0
-offset_top = -420.0
-offset_right = -40.0
-offset_bottom = -20.0
-grow_horizontal = 2
-grow_vertical = 0
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5

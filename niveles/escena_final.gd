@@ -31,7 +31,6 @@ const LUCES_OMNI: Dictionary = {
 @onready var entorno: WorldEnvironment = $WorldEnvironment
 @onready var sonido_mensaje: AudioStreamPlayer = $SonidoMensaje
 @onready var sonido_tecla: AudioStreamPlayer = $SonidoTecla
-@onready var gatita: TextureRect = $Interfaz/Gatita
 
 var _escala: float = 1.0
 var _escala_base: float = 1.0
@@ -47,7 +46,6 @@ var _puede_salir: bool = false
 func _ready() -> void:
 	_preparar_fondo()
 	_preparar_interfaz()
-	gatita.visible = gatita.texture != null
 	_secuencia()
 
 
