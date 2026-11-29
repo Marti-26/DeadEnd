@@ -18,21 +18,21 @@ signal abierto_cambiado(esta_abierto: bool)
 @export var color_marcador: Color = Color(1.0, 0.68, 0.32)
 
 const NOMBRES_ZONA: Dictionary = {
-	"zona_b": "ANDÉN",
-	"segundo_piso": "ZONA SEGURA",
-	"zona_c_final": "ZONA C",
+	"zona_b": "ESTACIÓN TERMINAL",
+	"segundo_piso": "PISO 2 (ZONA SEGURA)",
+	"zona_c_final": "TERMINAL SUR",
 }
 
 const NIVELES: Dictionary = {
-	"segundo_piso": "NIVEL 0",
-	"zona_b": "NIVEL -1",
+	"segundo_piso": "ZONA SEGURA",
+	"zona_b": "NIVEL - 1",
 	"zona_c_final": "FIN DE LÍNEA",
 }
 
 const PISOS: Array[Array] = [
-	["segundo_piso", "N0", "ZONA SEGURA"],
-	["zona_b", "N-1", "ANDÉN"],
-	["zona_c_final", ">", "ZONA C"],
+	["segundo_piso", "N-1", "PISO 2 - ZONA SEGURA"],
+	["zona_b", "N-1", "ANDEN LINEA 1"],
+	["zona_c_final", ">", "TERMINAL SUR (SALIDA)"],
 ]
 
 const AVISO_METRO: String = "Ya puedes tomar el metro"

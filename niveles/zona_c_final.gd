@@ -92,6 +92,21 @@ const X_FINAL_ANDEN: float = -39.05
 const TINTE_POSTER: Color = Color(1.0, 0.96, 0.9)
 const LUZ_POSTER: Color = Color(1.0, 0.88, 0.7)
 const Z_BORDE: float = 5.1
+const PENDIENTE_ESCALERA: float = 0.29145679
+const Z_FONDO_ESCALERA: float = -5.08
+const Z_FRENTE_ESCALERA: float = 5.08
+const Z_FRENTE_NUEVO: float = 3.85
+const FIN_ANDEN_ESCALERA: float = 54.0
+const SHADER_SOMBRA_PELDANO: String = """
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+uniform float intensidad = 0.42;
+void fragment() {
+	float borde = smoothstep(0.0, 1.0, UV.x);
+	ALBEDO = vec3(0.04, 0.035, 0.03);
+	ALPHA = intensidad * borde * borde;
+}
+"""
 const BORDE_INICIO: float = -39.5
 const BORDE_FIN: float = -10.0
 const ANCHO_HUECO_PUERTA: float = 1.6
@@ -112,6 +127,13 @@ func _ready() -> void:
 	_ajustar_posters()
 	_retirar_barandas()
 	_cerrar_borde_anden()
+	_mejorar_escaleras()
+	_extender_anden()
+	for ruta: String in ["DetallesAnden/Rejilla", "DetallesAnden/RegistroMantenimiento"]:
+		var cartel_piso: Node = estacion.get_node_or_null(ruta)
+		if cartel_piso != null:
+			cartel_piso.queue_free()
+	metro.add_child(preload("res://objetos/hojas_viento.gd").new())
 	_preparar_atmosfera()
 	_crear_rayos_amanecer.call_deferred()
 
@@ -515,3 +537,119 @@ func _quitar_pasajeros_de_pie() -> void:
 	for hijo: Node in grupo.get_children():
 		if hijo is Sprite3D:
 			hijo.queue_free()
+
+
+func _mejorar_escaleras() -> void:
+	var escaleras: Node3D = get_node_or_null("EscalerasSalida") as Node3D
+	if escaleras == null:
+		return
+	_acortar_escaleras(escaleras)
+	var hormigon: StandardMaterial3D = StandardMaterial3D.new()
+	hormigon.albedo_color = Color(0.47, 0.46, 0.41)
+	hormigon.roughness = 0.92
+	var franja_suave: StandardMaterial3D = StandardMaterial3D.new()
+	franja_suave.albedo_color = Color(0.64, 0.54, 0.3)
+	franja_suave.roughness = 0.9
+	var sombreado: Shader = Shader.new()
+	sombreado.code = SHADER_SOMBRA_PELDANO
+	var sombra: ShaderMaterial = ShaderMaterial.new()
+	sombra.shader = sombreado
+	for lado: float in [1.0, -1.0]:
+		var zanca: MeshInstance3D = MeshInstance3D.new()
+		zanca.name = "Zanca" + ("Frente" if lado > 0.0 else "Fondo")
+		var caja: BoxMesh = BoxMesh.new()
+		caja.size = Vector3(12.53, 0.62, 0.24)
+		zanca.mesh = caja
+		zanca.material_override = hormigon
+		zanca.position = Vector3(6.0, 1.74, _z_escalera(4.95 * lado))
+		zanca.rotation.z = PENDIENTE_ESCALERA
+		escaleras.add_child(zanca)
+	for hijo: Node in escaleras.get_children():
+		var malla: MeshInstance3D = hijo as MeshInstance3D
+		if malla == null:
+			continue
+		if str(malla.name).begins_with("Franja"):
+			malla.material_override = franja_suave
+			malla.scale.x = 0.7
+			malla.position.x -= 0.04
+		elif str(malla.name).begins_with("Escalon") and malla.mesh is BoxMesh:
+			var tam: Vector3 = (malla.mesh as BoxMesh).size
+			var franja_sombra: MeshInstance3D = MeshInstance3D.new()
+			franja_sombra.name = "Sombra" + str(malla.name)
+			var plano: PlaneMesh = PlaneMesh.new()
+			plano.size = Vector2(0.26, tam.z - 0.1)
+			franja_sombra.mesh = plano
+			franja_sombra.material_override = sombra
+			franja_sombra.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			franja_sombra.position = malla.position + Vector3(tam.x * 0.5 - 0.13, tam.y * 0.5 + 0.004, 0.0)
+			escaleras.add_child(franja_sombra)
+
+
+func _z_escalera(z: float) -> float:
+	var factor: float = (Z_FRENTE_NUEVO - Z_FONDO_ESCALERA) / (Z_FRENTE_ESCALERA - Z_FONDO_ESCALERA)
+	return Z_FONDO_ESCALERA + (z - Z_FONDO_ESCALERA) * factor
+
+
+func _acortar_escaleras(escaleras: Node3D) -> void:
+	var factor: float = (Z_FRENTE_NUEVO - Z_FONDO_ESCALERA) / (Z_FRENTE_ESCALERA - Z_FONDO_ESCALERA)
+	var copias: Dictionary = {}
+	for hijo: Node in escaleras.get_children():
+		if hijo is Node3D:
+			(hijo as Node3D).position.z = _z_escalera((hijo as Node3D).position.z)
+		if hijo is Sprite3D:
+			(hijo as Sprite3D).scale.y *= factor
+	for nodo: Node in escaleras.find_children("*", "", true, false):
+		if nodo is MeshInstance3D and (nodo as MeshInstance3D).mesh is BoxMesh:
+			var malla: MeshInstance3D = nodo as MeshInstance3D
+			if (malla.mesh as BoxMesh).size.z > 1.5:
+				if not copias.has(malla.mesh):
+					var copia: BoxMesh = malla.mesh.duplicate() as BoxMesh
+					copia.size.z *= factor
+					copias[malla.mesh] = copia
+				malla.mesh = copias[malla.mesh]
+		elif nodo is CollisionShape3D and (nodo as CollisionShape3D).shape is BoxShape3D:
+			var forma: CollisionShape3D = nodo as CollisionShape3D
+			if (forma.shape as BoxShape3D).size.z > 1.5:
+				if not copias.has(forma.shape):
+					var copia_forma: BoxShape3D = forma.shape.duplicate() as BoxShape3D
+					copia_forma.size.z *= factor
+					copias[forma.shape] = copia_forma
+				forma.shape = copias[forma.shape]
+
+
+func _extender_anden() -> void:
+	var piso_base: Node3D = estacion.get_node_or_null("Piso15") as Node3D
+	if piso_base != null:
+		var malla_base: MeshInstance3D = piso_base.get_node_or_null("Malla") as MeshInstance3D
+		if malla_base != null and malla_base.mesh is BoxMesh:
+			var borde_derecho: float = piso_base.position.x + (malla_base.mesh as BoxMesh).size.x * 0.5 - 0.02
+			var ancho: float = FIN_ANDEN_ESCALERA - borde_derecho
+			var piso: Node3D = piso_base.duplicate() as Node3D
+			piso.name = "PisoEscalera"
+			piso.position.x = borde_derecho + ancho * 0.5
+			var malla: MeshInstance3D = piso.get_node("Malla") as MeshInstance3D
+			var caja: BoxMesh = malla.mesh.duplicate() as BoxMesh
+			caja.size.x = ancho
+			malla.mesh = caja
+			malla.position.x = 0.0
+			var forma: CollisionShape3D = piso.get_node_or_null("Forma") as CollisionShape3D
+			if forma != null and forma.shape is BoxShape3D:
+				var caja_forma: BoxShape3D = forma.shape.duplicate() as BoxShape3D
+				caja_forma.size.x = ancho
+				forma.shape = caja_forma
+				forma.position.x = 0.0
+			estacion.add_child(piso)
+	for nombre: String in ["FranjaTactil", "Borde"]:
+		var base: MeshInstance3D = estacion.get_node_or_null(nombre) as MeshInstance3D
+		if base == null or not base.mesh is BoxMesh:
+			continue
+		var fin_base: float = base.position.x + (base.mesh as BoxMesh).size.x * 0.5
+		if fin_base >= FIN_ANDEN_ESCALERA:
+			continue
+		var tramo: MeshInstance3D = base.duplicate() as MeshInstance3D
+		tramo.name = nombre + "Escalera"
+		var caja_tramo: BoxMesh = base.mesh.duplicate() as BoxMesh
+		caja_tramo.size.x = FIN_ANDEN_ESCALERA - fin_base + 0.02
+		tramo.mesh = caja_tramo
+		tramo.position.x = fin_base - 0.02 + caja_tramo.size.x * 0.5
+		estacion.add_child(tramo)

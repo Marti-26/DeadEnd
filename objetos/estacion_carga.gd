@@ -2,6 +2,7 @@ class_name EstacionCarga
 extends StaticBody3D
 
 @export var carga: float = 100.0
+@export var tiempo_carga: float = 0.8
 @export var punto_guardado: String = "PuntoGuardado"
 @export var pantalla: MeshInstance3D
 @export var aviso: Label3D

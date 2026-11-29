@@ -7,6 +7,8 @@ extends CanvasLayer
 @onready var barra_estres: ProgressBar = $Contenedor/BarraEstres as ProgressBar
 @onready var _aviso_metro: PanelContainer = $Contenedor/AvisoMetro
 @onready var _tiempo_aviso_metro: Timer = $TiempoAvisoMetro
+@onready var _banner_ubicacion: PanelContainer = get_node_or_null("BannerUbicacion") as PanelContainer
+@onready var _texto_ubicacion: Label = get_node_or_null("BannerUbicacion/Margen/Columna/TextoZona") as Label
 
 var _nodo_bateria: Node = null
 var _nodo_jugador: Node = null
@@ -23,6 +25,8 @@ var _tiempo_efecto_carga: float = 0.0
 var _tiempo_descarga: float = 0.0
 #variable para que no aparezca el hud si no tiene el celular
 var indicadores_bloqueados: bool = false
+var _tween_banner: Tween = null
+var _zona_actual_nombre: String = ""
 
 func _enter_tree() -> void:
 	add_to_group(Grupos.GRUPO_HUD)
@@ -37,7 +41,6 @@ func _ready() -> void:
 	barra_estres.min_value = 0.0
 	barra_estres.max_value = 100.0
 	barra_estres.value = 0.0
-	barra_estres.custom_minimum_size = Vector2(390.0, 22.0)
 	barra_estres.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 
 	_buscar_referencias()
@@ -50,6 +53,7 @@ func _ready() -> void:
 	guia.name = "GuiaZonaSegura"
 	add_child(guia)
 	Partida.viaje_zona_c_habilitado.connect(_mostrar_aviso_metro)
+	_inicializar_banner_ubicacion()
 
 
 func _process(delta: float) -> void:
@@ -452,3 +456,69 @@ func _estilo_aviso_metro() -> void:
 		mensaje.add_theme_font_override("font", fuente)
 	_tiempo_aviso_metro.wait_time = 10.0
 	_aviso_metro.hide()
+
+
+func _inicializar_banner_ubicacion() -> void:
+	if _banner_ubicacion == null:
+		return
+	_estilo_banner_ubicacion()
+	_banner_ubicacion.modulate.a = 0.0
+	_determinar_y_mostrar_ubicacion(true)
+
+
+func _estilo_banner_ubicacion() -> void:
+	if _banner_ubicacion == null:
+		return
+	var estilo: StyleBoxFlat = StyleBoxFlat.new()
+	estilo.bg_color = Color(0.04, 0.07, 0.1, 0.88)
+	estilo.border_width_left = 3
+	estilo.border_width_top = 1
+	estilo.border_width_right = 1
+	estilo.border_width_bottom = 1
+	estilo.border_color = Color(0.25, 0.85, 1.0, 0.75)
+	estilo.set_corner_radius_all(6)
+	estilo.shadow_color = Color(0.0, 0.5, 0.8, 0.25)
+	estilo.shadow_size = 12
+	estilo.shadow_offset = Vector2(0, 3)
+	_banner_ubicacion.add_theme_stylebox_override("panel", estilo)
+
+
+func _determinar_y_mostrar_ubicacion(forzar: bool = false) -> void:
+	var escena: Node = get_tree().current_scene
+	if escena == null:
+		return
+	var ruta: String = escena.scene_file_path.to_lower()
+	var texto: String = "ESTACIÓN METRO"
+
+	if "tutorial" in ruta:
+		texto = "ESTACIÓN TERMINAL —LÍNEA 0"
+	elif "zona_b" in ruta:
+		texto = "ESTACIÓN TERMINAL — LÍNEA 1"
+	elif "segundo_piso" in ruta:
+		texto = "LÍNEA 1 - SEGUNDO PISO (ZONA SEGURA)"
+	elif "zona_c" in ruta:
+		texto = "TERMINAL SUR — (SALIDA)"
+
+	if forzar or texto != _zona_actual_nombre:
+		_zona_actual_nombre = texto
+		mostrar_banner_ubicacion(texto)
+
+
+func mostrar_banner_ubicacion(texto: String = "") -> void:
+	if _banner_ubicacion == null:
+		return
+	if texto != "" and _texto_ubicacion != null:
+		_texto_ubicacion.text = texto
+	
+	if _tween_banner != null and _tween_banner.is_valid():
+		_tween_banner.kill()
+
+	_banner_ubicacion.visible = true
+	_tween_banner = create_tween()
+	# Aparecer suavemente
+	_tween_banner.tween_property(_banner_ubicacion, "modulate:a", 1.0, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	# Mantenerse visible 4 segundos
+	_tween_banner.tween_interval(4.0)
+	# Desvanecerse suavemente
+	_tween_banner.tween_property(_banner_ubicacion, "modulate:a", 0.0, 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_tween_banner.tween_callback(func() -> void: _banner_ubicacion.visible = false)

@@ -355,6 +355,12 @@ func _cambiar(nuevo: Estado) -> void:
 			viajando = false
 			jugador.platform_floor_layers = _capas_plataforma
 			print("la gata llega en el metro")
+			# Notificar al HUD la ubicación tras el viaje en circuito cerrado solo si seguimos en Zona B
+			var escena_actual: Node = get_tree().current_scene
+			if escena_actual != null and "zona_b" in escena_actual.scene_file_path.to_lower():
+				var hud: Node = get_tree().get_first_node_in_group(Grupos.GRUPO_HUD)
+				if hud != null and hud.has_method("mostrar_banner_ubicacion"):
+					hud.mostrar_banner_ubicacion("ESTACIÓN TERMINAL — ANDÉN (ZONA B)")
 		llego.emit()
 	elif estado == Estado.FUERA:
 		se_fue.emit()
