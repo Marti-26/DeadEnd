@@ -45,7 +45,11 @@ func _physics_process(delta: float) -> void:
 		actual = obj
 		progreso = 0.0
 	var antes = progreso
-	progreso += delta / tiempo_necesario
+	var duracion: float = tiempo_necesario
+	var propia: Variant = obj.get("tiempo_carga")
+	if propia != null:
+		duracion = maxf(float(propia), 0.05)
+	progreso += delta / duracion
 	if int(progreso * 4) > int(antes * 4) and progreso < 0.999:
 		print(obj.name, ": ", int(progreso * 4) * 25, " %")
 	if progreso >= 0.999:
