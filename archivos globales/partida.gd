@@ -19,6 +19,7 @@ var estres: float = 0.0
 var recuperando: bool = false
 var celular_recogido: bool = false
 var encuentros_chico: int = 0
+var chico_revelado: bool = false
 var llegada: String = ""
 var guardado: Dictionary = {}
 var estacion_usada: bool = false
@@ -187,6 +188,7 @@ func _escribir_guardado() -> void:
 		guardado["muertes"] = muertes
 		guardado["terminal_1_activada"] = terminal_1_activada
 		guardado["terminal_2_activada"] = terminal_2_activada
+		guardado["chico_revelado"] = chico_revelado
 	var archivo: FileAccess = FileAccess.open(ARCHIVO_GUARDADO, FileAccess.WRITE)
 	if archivo == null:
 		push_warning("No se pudo escribir el guardado: " + ARCHIVO_GUARDADO)
@@ -215,6 +217,7 @@ func nueva_partida() -> void:
 	recuperando = false
 	celular_recogido = false
 	encuentros_chico = 0
+	chico_revelado = false
 	llegada = ""
 	estacion_usada = false
 	terminal_1_activada = false
@@ -238,6 +241,7 @@ func cargar_partida() -> bool:
 	terminal_1_activada = bool(datos.get("terminal_1_activada", false))
 	terminal_2_activada = bool(datos.get("terminal_2_activada", false))
 	estacion_usada = bool(datos.get("estacion_usada", false))
+	chico_revelado = bool(datos.get("chico_revelado", false))
 	cambiar_escena(str(datos.get("escena", ESCENA_INICIO)), str(datos.get("punto", "")))
 	return true
 
@@ -264,7 +268,10 @@ func perder(motivo: String = "estres") -> void:
 	if _apagon == null:
 		_apagon = preload("res://archivos globales/apagon.gd").new()
 		add_child(_apagon)
-	await _apagon.apagar()
+	if motivo == "chico":
+		await _apagon.cortar()
+	else:
+		await _apagon.apagar()
 
 	# Mostrar mensaje explícito de causa de muerte con estilo de enemigo (rojo)
 	var titulo_muerte: String = "HAS MUERTO"
@@ -275,10 +282,13 @@ func perder(motivo: String = "estres") -> void:
 	elif motivo == "criatura":
 		titulo_muerte = "ATRAPADO"
 		texto_muerte = "Moriste porque la criatura te atrapó en la oscuridad."
+	elif motivo == "chico":
+		titulo_muerte = "NO DEBISTE CONFIAR"
+		texto_muerte = ""
 	if intentos_restantes == 0:
-		texto_muerte += "\nMuerte definitiva. Se perdió el progreso. La partida vuelve al inicio."
+		texto_muerte += ("\n" if texto_muerte != "" else "") + "Muerte definitiva. Se perdió el progreso. La partida vuelve al inicio."
 	else:
-		texto_muerte += "\nIntentos restantes: %d de %d" % [intentos_restantes, MAX_INTENTOS]
+		texto_muerte += ("\n" if texto_muerte != "" else "") + "Intentos restantes: %d de %d" % [intentos_restantes, MAX_INTENTOS]
 	await _mostrar_muerte(titulo_muerte, texto_muerte, 3.5)
 
 	if intentos_restantes == 0:
@@ -326,6 +336,9 @@ func perder(motivo: String = "estres") -> void:
 
 		cambiar_escena(escena_guardada, punto_guardado)
 
+	var bus_juego: int = AudioServer.get_bus_index("Juego")
+	if bus_juego >= 0:
+		AudioServer.set_bus_mute(bus_juego, false)
 	await _apagon.encender()
 	_perdiendo = false
 
