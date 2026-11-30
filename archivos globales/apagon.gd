@@ -175,3 +175,15 @@ func _poner_radio(valor: float) -> void:
 
 func _poner_volumen(valor: float) -> void:
 	AudioServer.set_bus_volume_db(_bus, valor)
+
+
+func cortar() -> void:
+	_jugador = get_tree().get_first_node_in_group(Grupos.JUGADOR) as Node3D
+	_siguiendo = false
+	_material.set_shader_parameter("radio", 0.0)
+	_material.set_shader_parameter("oscuridad", 1.0)
+	_velo.visible = true
+	_congelar_jugador()
+	_volumen_original = AudioServer.get_bus_volume_db(_bus)
+	_poner_volumen(volumen_minimo)
+	await get_tree().create_timer(0.9).timeout
