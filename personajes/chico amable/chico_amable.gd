@@ -16,7 +16,7 @@ enum Estado { QUIETO, ACERCARSE, HABLAR, AVISO, GOLPE, RECARGA, HUIR }
 @export var senalar: Node3D
 @export var frases: Array[String] = [
 	"Otra vez tú. Empiezo a creer que me andas buscando. La estación de carga de allá todavía funciona.",
-	"Aquí arriba no entran. Bueno... casi nunca.",
+	"Tranquila, aquí arriba no entran. Aquí arriba solo estoy yo.",
 ]
 @export var nombre_dialogo = "CHICO"
 @export var rebote_caminar: float = 0.05
@@ -176,6 +176,8 @@ func interactuar():
 		_transformar()
 		return
 	animacion_hablando = animacion_charla() if n == 1 else &"idle"
+	if n == 2 and sprite != null and sprite.sprite_frames.has_animation(&"susto_2"):
+		animacion_hablando = &"susto_2"
 	_dialogo().mostrar(nombre_dialogo, frases[mini(n - 1, frases.size() - 1)], 4.0, false, sprite.sprite_frames if sprite != null else null, animacion_hablando)
 	estado = Estado.HABLAR
 	reloj = 4.0
