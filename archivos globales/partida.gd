@@ -2,6 +2,7 @@
 extends Node
 
 signal viaje_zona_c_habilitado
+signal intentos_cambiados(restantes: int)
 
 const ESCENA_INICIO: String = "res://niveles/zona_b.tscn"
 const ESCENA_NUEVA_PARTIDA: String = "res://main.tscn"
@@ -23,7 +24,12 @@ var chico_revelado: bool = false
 var llegada: String = ""
 var guardado: Dictionary = {}
 var estacion_usada: bool = false
-var muertes: int = 0
+var muertes: int = 0:
+	set(valor):
+		if muertes == valor:
+			return
+		muertes = valor
+		intentos_cambiados.emit(obtener_intentos_restantes())
 var _perdiendo: bool = false
 var _apagon = null
 var _velo: ColorRect = null
@@ -38,6 +44,10 @@ var aviso_metro_leido: bool = false
 
 func contar_terminales_activadas() -> int:
 	return int(terminal_1_activada) + int(terminal_2_activada)
+
+
+func obtener_intentos_restantes() -> int:
+	return MAX_INTENTOS - muertes
 
 
 func terminales_completadas() -> bool:
@@ -257,7 +267,7 @@ func perder(motivo: String = "estres") -> void:
 	_perdiendo = true
 	recuperando = false
 	muertes += 1
-	var intentos_restantes: int = MAX_INTENTOS - muertes
+	var intentos_restantes: int = obtener_intentos_restantes()
 	if intentos_restantes == 0:
 		guardado = {}
 		if FileAccess.file_exists(ARCHIVO_GUARDADO):

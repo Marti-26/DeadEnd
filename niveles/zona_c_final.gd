@@ -257,6 +257,7 @@ func _ocultar_indicadores_hud() -> void:
 	if hud == null:
 		return
 	for ruta: NodePath in [
+		^"Vidas",
 		^"Contenedor/EtiquetaBateria",
 		^"Contenedor/BarraBateria",
 		^"Contenedor/EtiquetaEstres",
