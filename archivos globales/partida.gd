@@ -144,6 +144,7 @@ func _ready() -> void:
 	_velo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	capa.add_child(_velo)
+	add_child((load("res://interfaz/menu_pausa.gd") as GDScript).new())
 
 
 func _transicion() -> void:
