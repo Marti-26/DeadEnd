@@ -131,6 +131,7 @@ func _ready() -> void:
 	_cerrar_borde_anden()
 	_mejorar_escaleras()
 	_extender_anden()
+	_conectar_salida()
 	for ruta: String in ["DetallesAnden/Rejilla", "DetallesAnden/RegistroMantenimiento"]:
 		var cartel_piso: Node = estacion.get_node_or_null(ruta)
 		if cartel_piso != null:
@@ -675,3 +676,21 @@ func _animar_pasajeros(delta: float) -> void:
 		p["tiempo"] = float(p["tiempo"]) - DURACION_IDLE
 		p["cuadro"] = 1 - int(p["cuadro"])
 		sprite.texture = (p["texturas"] as Array)[int(p["cuadro"])]
+
+
+func _conectar_salida() -> void:
+	var escaleras: Node3D = get_node_or_null("EscalerasSalida") as Node3D
+	if escaleras == null:
+		return
+	var meta: Area3D = escaleras.get_node_or_null("Meta") as Area3D
+	if meta != null and not meta.body_entered.is_connected(_on_salida_superficie_body_entered):
+		meta.body_entered.connect(_on_salida_superficie_body_entered)
+	var tope: StaticBody3D = StaticBody3D.new()
+	tope.name = "TopeDescanso"
+	var forma: CollisionShape3D = CollisionShape3D.new()
+	var caja: BoxShape3D = BoxShape3D.new()
+	caja.size = Vector3(0.3, 3.0, 10.4)
+	forma.shape = caja
+	tope.add_child(forma)
+	tope.position = Vector3(14.15, 5.1, _z_escalera(0.0))
+	escaleras.add_child(tope)
