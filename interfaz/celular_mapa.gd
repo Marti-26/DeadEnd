@@ -125,6 +125,8 @@ func alternar() -> void:
 func abrir() -> void:
 	if abierto:
 		return
+	if Partida != null and Partida.bateria >= 0.0 and Partida.bateria <= 0.0:
+		return
 	abierto = true
 	visible = true
 	# Reproducir sonido al abrir el mapa

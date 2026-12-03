@@ -101,7 +101,10 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(evento: InputEvent) -> void:
 	if evento.is_action_pressed(&"alternar_mapa") and visible and _tiene_celular():
-		_celular.alternar()
+		if _celular.abierto:
+			_celular.cerrar()
+		elif _leer_bateria() > 0.0:
+			_celular.abrir()
 		get_viewport().set_input_as_handled()
 
 
@@ -115,7 +118,12 @@ func _crear_celular() -> void:
 	_boton_celular.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_boton_celular.tooltip_text = "Mapa (M)"
 	_boton_celular.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	_boton_celular.pressed.connect(_celular.alternar)
+	_boton_celular.pressed.connect(func() -> void:
+		if _celular.abierto:
+			_celular.cerrar()
+		elif _leer_bateria() > 0.0:
+			_celular.abrir()
+	)
 	$Contenedor.add_child(_boton_celular)
 	$Contenedor.move_child(_boton_celular, _aviso_metro.get_index())
 	_icono_celular = Control.new()
@@ -197,11 +205,12 @@ func _actualizar_boton_celular() -> void:
 	if aviso_pendiente:
 		_boton_celular.tooltip_text = CelularMapa.AVISO_METRO + " · Mapa (M)"
 	elif bateria_agotada:
-		_boton_celular.tooltip_text = "Batería agotada · Mapa (M)"
+		_boton_celular.tooltip_text = "Batería agotada"
 	elif bateria_baja:
 		_boton_celular.tooltip_text = "Batería baja (%d%%) · Mapa (M)" % int(round(bat))
 	else:
 		_boton_celular.tooltip_text = "Mapa (M)"
+	_boton_celular.mouse_default_cursor_shape = Control.CURSOR_ARROW if bateria_agotada else Control.CURSOR_POINTING_HAND
 	if not tiene or not metro_habilitado:
 		_aviso_metro.hide()
 		_tiempo_aviso_metro.stop()
@@ -210,7 +219,7 @@ func _actualizar_boton_celular() -> void:
 			_aviso_bateria.hide()
 		if _tiempo_aviso_bateria != null:
 			_tiempo_aviso_bateria.stop()
-	if not tiene and _celular.abierto:
+	if (not tiene or bateria_agotada) and _celular.abierto:
 		_celular.cerrar()
 
 
