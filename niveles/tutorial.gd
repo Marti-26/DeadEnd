@@ -139,6 +139,7 @@ func _ready() -> void:
 		})
 	_paso = int(Partida.get_meta("paso_tutorial", 0))
 	_logros = (Partida.get_meta("logros_tutorial", {}) as Dictionary).duplicate()
+	Partida.estacion_usada = bool(_logros.get("carga", false))
 	_charla_hecha = bool(_logros.get("chico", false))
 	_construir_interfaz()
 	var escena: Node = get_parent()
@@ -286,11 +287,6 @@ func _registrar_logros(delta: float) -> void:
 		_logros["dash"] = true
 	if Partida.estacion_usada:
 		_logros["carga"] = true
-		Partida.estacion_usada = false
-		if _estacion != null and is_instance_valid(_estacion):
-			_estacion.set("usada", false)
-			if _estacion.has_method("_pintar"):
-				_estacion.call("_pintar")
 	if _terminal != null and bool(_terminal.get("activada")):
 		_logros["terminal"] = true
 	if _jugador.is_in_group(Grupos.ESCONDIDOS):
