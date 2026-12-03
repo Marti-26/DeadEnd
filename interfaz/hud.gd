@@ -267,34 +267,32 @@ func _actualizar_indicador_descarga(bat: float, delta: float) -> void:
 	var audifonos_on: bool = is_instance_valid(_nodo_jugador) and bool(_nodo_jugador.get("audifonos_activos"))
 	var mapa_on: bool = _celular != null and _celular.abierto
 
-	var consumo_alto: bool = linterna_on or audifonos_on or mapa_on
-	var flechas: String = "▼▼" if consumo_alto else "▼"
+	var causas: Array[String] = []
+	if linterna_on:
+		causas.append("LINTERNA")
+	if audifonos_on:
+		causas.append("AUDÍFONOS")
+	if mapa_on:
+		causas.append("MAPA")
 
-	var sufijo: String = ""
-	if linterna_on and audifonos_on:
-		sufijo = " [LINTERNA + AUDÍFONOS]"
-	elif linterna_on:
-		sufijo = " [LINTERNA]"
-	elif audifonos_on:
-		sufijo = " [AUDÍFONOS]"
-	elif mapa_on:
-		sufijo = " [MAPA]"
+	var flechas: String = (" " + "▼".repeat(causas.size())) if causas.size() > 0 else ""
+	var sufijo: String = (" [" + " + ".join(causas) + "]") if causas.size() > 0 else ""
 
 	# Si la batería está crítica (< 20%), alertar al jugador
 	if bat <= 20.0:
 		var pulso_alerta: float = (sin(_tiempo_descarga * 6.0) + 1.0) * 0.5
 		var color_rojo: Color = Color(1.3, 0.35, 0.35).lerp(Color(1.0, 0.8, 0.8), pulso_alerta)
-		etiqueta_bateria.text = "BATERÍA CELULAR %s (BAJA)%s" % [flechas, sufijo]
+		etiqueta_bateria.text = "BATERÍA CELULAR%s (BAJA)%s" % [flechas, sufijo]
 		etiqueta_bateria.modulate = color_rojo
 		if barra_bateria != null:
 			barra_bateria.modulate = color_rojo
 	elif bat <= 50.0:
-		etiqueta_bateria.text = "BATERÍA CELULAR %s%s" % [flechas, sufijo]
+		etiqueta_bateria.text = "BATERÍA CELULAR%s%s" % [flechas, sufijo]
 		etiqueta_bateria.modulate = Color(1.15, 0.95, 0.5)
 		if barra_bateria != null:
 			barra_bateria.modulate = Color(1.15, 0.95, 0.5)
 	else:
-		etiqueta_bateria.text = "BATERÍA CELULAR %s%s" % [flechas, sufijo]
+		etiqueta_bateria.text = "BATERÍA CELULAR%s%s" % [flechas, sufijo]
 		etiqueta_bateria.modulate = Color.WHITE
 		if barra_bateria != null:
 			barra_bateria.modulate = Color.WHITE

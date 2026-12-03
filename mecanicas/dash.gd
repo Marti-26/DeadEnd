@@ -8,7 +8,7 @@ enum Estado { LISTA, ACTIVA, RECARGA }
 @export var recarga: float = 3.0
 @export var rapidez: float = 7.5
 @export var animacion: String = "sprint"
-@export var estres_por_dash: float = 15.0
+@export var estres_por_dash: float = 10.0
 
 @onready var pj: Personaje = get_parent() as Personaje
 

@@ -44,16 +44,16 @@ var avance = Vector3.ZERO
 
 # 
 const ESCENA_HUD: PackedScene = preload("res://interfaz/hud.tscn")
-const TASA_BATERIA_REPOSO: float = 1.0 / 4.0
-const TASA_BATERIA_LINTERNA: float = 1.0 / 2.0
-const TASA_BATERIA_AUDIFONOS: float = 1.0 / 3.0
-const TASA_BATERIA_CELULAR: float = 1.0 / 3.0
+const TASA_BATERIA_REPOSO: float = 0.0
+const TASA_BATERIA_LINTERNA: float = 1.0
+const TASA_BATERIA_AUDIFONOS: float = 2.0
+const TASA_BATERIA_CELULAR: float = 1.8
 
-const REDUCCION_ESTRES_AUDIFONOS: float = 10.0
+const REDUCCION_ESTRES_AUDIFONOS: float = 5.5
 const RADIO_AUDICION_AUDIFONOS: float = 3.0
 const ESTRES_MAX: float = 100.0
-const TASA_ESTRES_OSCURIDAD: float = 5.0
-const TASA_ESTRES_CRIATURA: float = 3.0
+const TASA_ESTRES_OSCURIDAD: float = 3.0
+const TASA_ESTRES_CRIATURA: float = 2.5
 const RADIO_ESTRES_CRIATURA: float = 5.0
 const UMBRAL_ESTRES_VIBRACION: float = 55.0
 const RADIO_JADEO: float = 10.0
@@ -332,11 +332,13 @@ func _consumir_bateria(delta: float) -> void:
 	var tasa: float = TASA_BATERIA_REPOSO
 
 	if linterna_encendida:
-		tasa = TASA_BATERIA_LINTERNA
-	elif audifonos_activos:
-		tasa = TASA_BATERIA_AUDIFONOS
+		tasa += TASA_BATERIA_LINTERNA
+	if audifonos_activos:
+		tasa += TASA_BATERIA_AUDIFONOS
 	if _celular_abierto():
 		tasa += TASA_BATERIA_CELULAR
+	if tasa <= 0.0:
+		return
 	var nueva: float = maxf(0.0, bateria - tasa * delta)
 	if nueva <= 0.0 and audifonos_activos:
 		alternar_audifonos()
