@@ -224,7 +224,17 @@ func _actualizar_textos(delta: float) -> void:
 	var carga: float = 100.0
 	if Partida != null and Partida.bateria >= 0.0:
 		carga = Partida.bateria
-	_bateria.text = "%d%%" % int(round(clampf(carga, 0.0, 100.0)))
+	var pct: int = int(round(clampf(carga, 0.0, 100.0)))
+	if carga <= 0.0:
+		_bateria.text = "0%"
+		_bateria.add_theme_color_override("font_color", Color(0.5, 0.5, 0.5))
+	elif carga <= 30.0:
+		_bateria.text = "! %d%%" % pct
+		var pulso: float = (sin(Time.get_ticks_msec() * 0.006) + 1.0) * 0.5
+		_bateria.add_theme_color_override("font_color", Color(1.0, 0.45, 0.45).lerp(Color(0.86, 0.12, 0.22), pulso))
+	else:
+		_bateria.text = "%d%%" % pct
+		_bateria.add_theme_color_override("font_color", color_vino)
 	var escena: Node = get_tree().current_scene
 	var clave: String = escena.scene_file_path.get_file().get_basename() if escena != null else ""
 	var lugar: String = _lugar_actual(clave)
@@ -417,7 +427,7 @@ func _construir() -> void:
 
 	_panel(pantalla, _estilo(color_rosa_fuerte, Color.TRANSPARENT, 0, 10), Vector2(ancho_p * 0.5 - 40.0, 8.0), Vector2(80.0, 20.0))
 	_hora = _etiqueta(pantalla, "00:00", 13, color_vino, Vector2(18.0, 6.0), Vector2(60.0, 22.0), HORIZONTAL_ALIGNMENT_LEFT)
-	_bateria = _etiqueta(pantalla, "100%", 13, color_vino, Vector2(ancho_p - 78.0, 6.0), Vector2(60.0, 22.0), HORIZONTAL_ALIGNMENT_RIGHT)
+	_bateria = _etiqueta(pantalla, "100%", 13, color_vino, Vector2(ancho_p - 94.0, 6.0), Vector2(76.0, 22.0), HORIZONTAL_ALIGNMENT_RIGHT)
 	_etiqueta(pantalla, "MAPA", 24, color_rosa_fuerte, Vector2(0.0, 30.0), Vector2(ancho_p, 28.0), HORIZONTAL_ALIGNMENT_CENTER)
 	_fecha = _etiqueta(pantalla, "00/00/0000", 12, color_rosa_medio, Vector2(0.0, 56.0), Vector2(ancho_p, 16.0), HORIZONTAL_ALIGNMENT_CENTER)
 	_nivel = _etiqueta(pantalla, "", 14, color_rosa_medio, Vector2(0.0, 74.0), Vector2(ancho_p, 18.0), HORIZONTAL_ALIGNMENT_CENTER)

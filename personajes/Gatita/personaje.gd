@@ -82,8 +82,8 @@ var _luz_bombillo: OmniLight3D = null
 var linterna_encendida: bool = false
 var audifonos_activos: bool = false
 var _transicion_audifonos: String = ""
-var _bateria: float = 100.0
-var bateria: float = 100.0:
+var _bateria: float = 80.0
+var bateria: float = 80.0:
 	get:
 		return Partida.bateria if Partida.bateria >= 0.0 else _bateria
 	set(valor):

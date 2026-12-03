@@ -11,6 +11,8 @@ extends CanvasLayer
 @onready var _banner_ubicacion: PanelContainer = get_node_or_null("BannerUbicacion") as PanelContainer
 @onready var _texto_ubicacion: Label = get_node_or_null("BannerUbicacion/Margen/Columna/TextoZona") as Label
 
+const UMBRAL_BATERIA_BAJA: float = 30.0
+
 var _nodo_bateria: Node = null
 var _nodo_jugador: Node = null
 var _nodo_dash: Node = null
@@ -24,6 +26,10 @@ var _label_interaccion: Label = null
 var _barra_interaccion: ProgressBar = null
 var _tiempo_efecto_carga: float = 0.0
 var _tiempo_descarga: float = 0.0
+var _aviso_bateria: PanelContainer = null
+var _mensaje_aviso_bateria: Label = null
+var _tiempo_aviso_bateria: Timer = null
+var _aviso_bateria_mostrado: bool = false
 #variable para que no aparezca el hud si no tiene el celular
 var indicadores_bloqueados: bool = false
 var _tween_banner: Tween = null
@@ -53,6 +59,7 @@ func _ready() -> void:
 	_crear_panel_interaccion()
 	$Contenedor/AvisoMetro/Mensaje.text = "Terminales activadas\n" + CelularMapa.AVISO_METRO
 	_estilo_aviso_metro()
+	_crear_aviso_bateria()
 	var guia: Node = (load("res://niveles/guia_zona_segura.gd") as Script).new() as Node
 	guia.name = "GuiaZonaSegura"
 	add_child(guia)
@@ -168,13 +175,41 @@ func _actualizar_boton_celular() -> void:
 		return
 	var tiene: bool = _tiene_celular()
 	var metro_habilitado := Partida.terminales_completadas()
+	var bat: float = _leer_bateria()
+	var bateria_agotada: bool = tiene and bat <= 0.0
+	var bateria_baja: bool = tiene and bat > 0.0 and bat <= UMBRAL_BATERIA_BAJA
 	_boton_celular.visible = tiene
 	var aviso_pendiente := tiene and metro_habilitado and not Partida.aviso_metro_leido
-	_indicador_metro.visible = aviso_pendiente
-	_boton_celular.tooltip_text = CelularMapa.AVISO_METRO + " · Mapa (M)" if aviso_pendiente else "Mapa (M)"
+	_indicador_metro.visible = aviso_pendiente or bateria_baja
+	if bateria_baja:
+		var pulso: float = (sin(Time.get_ticks_msec() * 0.006) + 1.0) * 0.5
+		_indicador_metro.modulate.a = lerpf(0.3, 1.0, pulso)
+		if _icono_celular != null:
+			_icono_celular.modulate = Color.WHITE.lerp(Color(1.3, 0.38, 0.38), pulso)
+	elif bateria_agotada:
+		_indicador_metro.modulate.a = 1.0
+		if _icono_celular != null:
+			_icono_celular.modulate = Color(0.55, 0.55, 0.55)
+	else:
+		_indicador_metro.modulate.a = 1.0
+		if _icono_celular != null:
+			_icono_celular.modulate = Color.WHITE
+	if aviso_pendiente:
+		_boton_celular.tooltip_text = CelularMapa.AVISO_METRO + " · Mapa (M)"
+	elif bateria_agotada:
+		_boton_celular.tooltip_text = "Batería agotada · Mapa (M)"
+	elif bateria_baja:
+		_boton_celular.tooltip_text = "Batería baja (%d%%) · Mapa (M)" % int(round(bat))
+	else:
+		_boton_celular.tooltip_text = "Mapa (M)"
 	if not tiene or not metro_habilitado:
 		_aviso_metro.hide()
 		_tiempo_aviso_metro.stop()
+	if not tiene:
+		if _aviso_bateria != null:
+			_aviso_bateria.hide()
+		if _tiempo_aviso_bateria != null:
+			_tiempo_aviso_bateria.stop()
 	if not tiene and _celular.abierto:
 		_celular.cerrar()
 
@@ -278,14 +313,23 @@ func _actualizar_indicador_descarga(bat: float, delta: float) -> void:
 	var flechas: String = (" " + "▼".repeat(causas.size())) if causas.size() > 0 else ""
 	var sufijo: String = (" [" + " + ".join(causas) + "]") if causas.size() > 0 else ""
 
-	# Si la batería está crítica (< 20%), alertar al jugador
-	if bat <= 20.0:
-		var pulso_alerta: float = (sin(_tiempo_descarga * 6.0) + 1.0) * 0.5
-		var color_rojo: Color = Color(1.3, 0.35, 0.35).lerp(Color(1.0, 0.8, 0.8), pulso_alerta)
+	# Notificación del celular cuando la batería cruza el umbral bajo (30%)
+	if bat <= UMBRAL_BATERIA_BAJA and bat > 0.0 and not _aviso_bateria_mostrado:
+		_aviso_bateria_mostrado = true
+		_mostrar_aviso_bateria(bat)
+	elif bat > UMBRAL_BATERIA_BAJA + 5.0:
+		_aviso_bateria_mostrado = false
+		if _aviso_bateria != null and _aviso_bateria.visible:
+			_aviso_bateria.hide()
+
+	# Si la batería está baja (<= 30%), alertar al jugador (sincronizado con el ícono del celular)
+	if bat <= UMBRAL_BATERIA_BAJA:
+		var pulso_alerta: float = (sin(Time.get_ticks_msec() * 0.006) + 1.0) * 0.5
+		var color_rojo: Color = Color(1.0, 0.85, 0.85).lerp(Color(1.35, 0.3, 0.3), pulso_alerta)
 		etiqueta_bateria.text = "BATERÍA CELULAR%s (BAJA)%s" % [flechas, sufijo]
 		etiqueta_bateria.modulate = color_rojo
 		if barra_bateria != null:
-			barra_bateria.modulate = color_rojo
+			barra_bateria.modulate = Color.WHITE.lerp(Color(1.35, 0.35, 0.35), pulso_alerta)
 	elif bat <= 50.0:
 		etiqueta_bateria.text = "BATERÍA CELULAR%s%s" % [flechas, sufijo]
 		etiqueta_bateria.modulate = Color(1.15, 0.95, 0.5)
@@ -381,8 +425,6 @@ func _actualizar_interaccion(delta: float) -> void:
 
 	if not is_instance_valid(_nodo_interactuar):
 		_panel_interaccion.visible = false
-		if barra_bateria != null and barra_bateria.modulate != Color.WHITE:
-			barra_bateria.modulate = Color.WHITE
 		return
 
 	var progreso: float = _nodo_interactuar.progreso
@@ -400,17 +442,11 @@ func _actualizar_interaccion(delta: float) -> void:
 				barra_bateria.modulate = Color.WHITE.lerp(Color(1.6, 1.4, 0.4), pulso)
 		else:
 			_label_interaccion.text = "Interactuando... %d%%" % porcentaje
-			if barra_bateria != null and barra_bateria.modulate != Color.WHITE:
-				barra_bateria.modulate = Color.WHITE
 
 		_barra_interaccion.value = float(porcentaje)
 		_barra_interaccion.visible = true
 		_panel_interaccion.visible = true
 		return
-
-	# Si no está en progreso, restaurar color de la batería
-	if barra_bateria != null and barra_bateria.modulate != Color.WHITE:
-		barra_bateria.modulate = Color.WHITE
 
 	# Revisar si está cerca de algún objeto interactivo
 	var obj_cercano: Node = _nodo_interactuar.cercano
@@ -482,6 +518,80 @@ func _estilo_aviso_metro() -> void:
 		mensaje.add_theme_font_override("font", fuente)
 	_tiempo_aviso_metro.wait_time = 10.0
 	_aviso_metro.hide()
+
+
+func _crear_aviso_bateria() -> void:
+	var fuente: Font = load("res://assets/font/ShareTechMono-Regular.ttf") as Font
+	_aviso_bateria = PanelContainer.new()
+	_aviso_bateria.name = "AvisoBateriaBaja"
+	_aviso_bateria.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_aviso_bateria.custom_minimum_size = Vector2(620.0, 0.0)
+
+	var estilo: StyleBoxFlat = StyleBoxFlat.new()
+	estilo.bg_color = Color(1.0, 0.92, 0.90, 0.96)
+	estilo.border_color = Color(0.86, 0.14, 0.22)
+	estilo.set_border_width_all(3)
+	estilo.set_corner_radius_all(14)
+	estilo.content_margin_left = 16.0
+	estilo.content_margin_right = 16.0
+	estilo.content_margin_top = 10.0
+	estilo.content_margin_bottom = 12.0
+	estilo.shadow_color = Color(0.35, 0.02, 0.06, 0.38)
+	estilo.shadow_size = 10
+	estilo.shadow_offset = Vector2(4.0, 6.0)
+	_aviso_bateria.add_theme_stylebox_override("panel", estilo)
+
+	var columna: VBoxContainer = VBoxContainer.new()
+	columna.add_theme_constant_override("separation", 4)
+	columna.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_aviso_bateria.add_child(columna)
+
+	var titulo: Label = Label.new()
+	titulo.text = "ALERTA · BATERÍA BAJA"
+	titulo.add_theme_font_size_override("font_size", 18)
+	titulo.add_theme_color_override("font_color", Color(0.86, 0.14, 0.22))
+	columna.add_child(titulo)
+
+	_mensaje_aviso_bateria = Label.new()
+	_mensaje_aviso_bateria.text = "Te queda poca batería (30%). Busca una estación de carga o apaga lo que no necesites."
+	_mensaje_aviso_bateria.add_theme_font_size_override("font_size", 21)
+	_mensaje_aviso_bateria.add_theme_color_override("font_color", Color(0.42, 0.08, 0.2))
+	_mensaje_aviso_bateria.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_mensaje_aviso_bateria.custom_minimum_size = Vector2(580.0, 0.0)
+	columna.add_child(_mensaje_aviso_bateria)
+
+	if fuente != null:
+		titulo.add_theme_font_override("font", fuente)
+		_mensaje_aviso_bateria.add_theme_font_override("font", fuente)
+
+	add_child(_aviso_bateria)
+	_aviso_bateria.hide()
+
+	_tiempo_aviso_bateria = Timer.new()
+	_tiempo_aviso_bateria.name = "TiempoAvisoBateria"
+	_tiempo_aviso_bateria.wait_time = 6.0
+	_tiempo_aviso_bateria.one_shot = true
+	_tiempo_aviso_bateria.timeout.connect(_aviso_bateria.hide)
+	add_child(_tiempo_aviso_bateria)
+
+
+func _mostrar_aviso_bateria(bat: float) -> void:
+	if not visible or not _tiene_celular() or _aviso_bateria == null:
+		return
+	if _mensaje_aviso_bateria != null:
+		_mensaje_aviso_bateria.text = "Te queda poca batería (%d%%). Busca una estación de carga o apaga lo que no necesites." % int(round(bat))
+	_aviso_bateria.show()
+	_aviso_bateria.reset_size()
+	var pantalla: Vector2 = get_viewport().get_visible_rect().size
+	var x: float = (pantalla.x - _aviso_bateria.size.x) * 0.5
+	var margen_inferior: float = 28.0
+	if _aviso_metro != null and _aviso_metro.visible:
+		margen_inferior += _aviso_metro.size.y + 14.0
+	_aviso_bateria.position = Vector2(x, pantalla.y + 20.0)
+	var entrada: Tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	entrada.tween_property(_aviso_bateria, "position", Vector2(x, pantalla.y - _aviso_bateria.size.y - margen_inferior), 0.45)
+	if _tiempo_aviso_bateria != null:
+		_tiempo_aviso_bateria.start()
 
 
 func _inicializar_banner_ubicacion() -> void:
