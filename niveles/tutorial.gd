@@ -159,6 +159,8 @@ func _ready() -> void:
 	_tomar_camara(escena)
 	_jugador = get_tree().get_first_node_in_group(Grupos.JUGADOR) as Personaje
 	if _jugador != null:
+		if not bool(_logros.get("carga", false)):
+			_jugador.bateria = 25.0
 		if _paso >= 2 and not _jugador.tiene_celular:
 			_paso = 1
 		if Partida.llegada == "":
