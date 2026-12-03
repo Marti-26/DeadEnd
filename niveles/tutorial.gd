@@ -334,6 +334,7 @@ func _terminar() -> void:
 	Partida.estacion_usada = bool(previo.get("estacion", false))
 	Partida.celular_recogido = true
 	Partida.estres = 0.0
+	Partida.bateria = 80.0
 	Partida.remove_meta("tutorial_previo")
 	Partida.remove_meta("paso_tutorial")
 	if Partida.has_meta("logros_tutorial"):
