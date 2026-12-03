@@ -5,6 +5,7 @@ extends CanvasLayer
 @onready var barra_bateria: TextureProgressBar = $Contenedor/BarraBateria as TextureProgressBar
 @onready var texto_porcentaje_bateria: Label = $Contenedor/BarraBateria/PorcentajeBateria as Label
 @onready var barra_estres: ProgressBar = $Contenedor/BarraEstres as ProgressBar
+@onready var _vidas: Control = $Vidas
 @onready var _aviso_metro: PanelContainer = $Contenedor/AvisoMetro
 @onready var _tiempo_aviso_metro: Timer = $TiempoAvisoMetro
 @onready var _banner_ubicacion: PanelContainer = get_node_or_null("BannerUbicacion") as PanelContainer
@@ -43,6 +44,9 @@ func _ready() -> void:
 	barra_estres.value = 0.0
 	barra_estres.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 
+	_vidas.draw.connect(_dibujar_vidas)
+	Partida.intentos_cambiados.connect(_actualizar_vidas)
+	_actualizar_vidas(Partida.obtener_intentos_restantes())
 	_buscar_referencias()
 	_actualizar_barras()
 	_crear_celular()
@@ -54,6 +58,30 @@ func _ready() -> void:
 	add_child(guia)
 	Partida.viaje_zona_c_habilitado.connect(_mostrar_aviso_metro)
 	_inicializar_banner_ubicacion()
+
+
+func _actualizar_vidas(restantes: int) -> void:
+	_vidas.accessibility_name = "Vidas: %d de %d" % [restantes, Partida.MAX_INTENTOS]
+	_vidas.queue_redraw()
+
+
+func _dibujar_vidas() -> void:
+	var silueta := Curve2D.new()
+	silueta.bake_interval = 1.0
+	silueta.add_point(Vector2(16, 8), Vector2(4, -7), Vector2(-4, -7))
+	silueta.add_point(Vector2(2, 12), Vector2(0, -10), Vector2(0, 7))
+	silueta.add_point(Vector2(16, 29), Vector2(-7, -5), Vector2(7, -5))
+	silueta.add_point(Vector2(30, 12), Vector2(0, 7), Vector2(0, -10))
+	silueta.add_point(Vector2(16, 8), Vector2(4, -7))
+	var borde: PackedVector2Array = silueta.get_baked_points()
+	var relleno: PackedVector2Array = borde.slice(0, -1)
+	var restantes: int = Partida.obtener_intentos_restantes()
+	for indice: int in Partida.MAX_INTENTOS:
+		var disponible: bool = indice < restantes
+		_vidas.draw_set_transform(Vector2(2 + indice * 38, 1))
+		_vidas.draw_polyline(borde, Color("171018"), 5.0, true)
+		_vidas.draw_colored_polygon(relleno, Color("df4661") if disponible else Color("231a24"))
+		_vidas.draw_polyline(borde, Color("ff9dac") if disponible else Color("9d858f"), 1.5, true)
 
 
 func _process(delta: float) -> void:

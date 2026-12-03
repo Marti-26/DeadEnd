@@ -230,6 +230,8 @@ func _entrada() -> void:
 
 
 func _enfocar_inicio() -> void:
+	if _saliendo:
+		return
 	_silencio = true
 	_jugar.grab_focus()
 	_silencio = false

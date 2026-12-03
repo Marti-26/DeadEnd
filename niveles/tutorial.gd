@@ -118,13 +118,9 @@ var _esperando: bool = false
 var _espera: float = 0.0
 var _marcadores: Array[Dictionary] = []
 var _cartel: Node3D = null
-var _interactuar: Interactuar = null
 var _estres_previo: float = -1.0
 var _teclas: Control = null
 var _teclas_estilos: Dictionary = {}
-var _carga_caja: PanelContainer = null
-var _carga_barra: ProgressBar = null
-var _carga_texto: Label = null
 var _hud: Node = null
 var _aviso_bloqueo: float = 0.0
 var _guias: Array[Dictionary] = []
@@ -143,6 +139,7 @@ func _ready() -> void:
 		})
 	_paso = int(Partida.get_meta("paso_tutorial", 0))
 	_logros = (Partida.get_meta("logros_tutorial", {}) as Dictionary).duplicate()
+	Partida.estacion_usada = bool(_logros.get("carga", false))
 	_charla_hecha = bool(_logros.get("chico", false))
 	_construir_interfaz()
 	var escena: Node = get_parent()
@@ -174,8 +171,7 @@ func _ready() -> void:
 		_mover_camara(0.0, true)
 		for hijo: Node in _jugador.get_children():
 			if hijo is Interactuar:
-				_interactuar = hijo as Interactuar
-				_interactuar.tiempo_necesario = tiempo_interaccion
+				hijo.tiempo_necesario = tiempo_interaccion
 	_estres_previo = Partida.estres
 	_terminal = escena.get_node_or_null("Estacion/Puntoactivación1")
 	if _terminal is Node3D:
@@ -220,7 +216,6 @@ func _process(delta: float) -> void:
 	_guiar(delta)
 	_regular_estres()
 	_registrar_logros(delta)
-	_mostrar_carga()
 	_animar_teclas()
 	_resaltar_barras()
 	if _aviso_bloqueo > 0.0:
@@ -292,11 +287,6 @@ func _registrar_logros(delta: float) -> void:
 		_logros["dash"] = true
 	if Partida.estacion_usada:
 		_logros["carga"] = true
-		Partida.estacion_usada = false
-		if _estacion != null and is_instance_valid(_estacion):
-			_estacion.set("usada", false)
-			if _estacion.has_method("_pintar"):
-				_estacion.call("_pintar")
 	if _terminal != null and bool(_terminal.get("activada")):
 		_logros["terminal"] = true
 	if _jugador.is_in_group(Grupos.ESCONDIDOS):
@@ -410,7 +400,6 @@ func _construir_interfaz() -> void:
 	columna.add_child(_texto)
 
 	_crear_teclas()
-	_crear_barra_carga()
 
 
 func _etiqueta(tamano: int, color: Color) -> Label:
@@ -1192,64 +1181,6 @@ func _animar_teclas() -> void:
 	for codigo: int in _teclas_estilos:
 		var estilo: StyleBoxFlat = _teclas_estilos[codigo]
 		estilo.bg_color = AMARILLO if Input.is_physical_key_pressed(codigo) else Color(0.984, 0.945, 0.902, 0.92)
-
-
-func _crear_barra_carga() -> void:
-	_carga_caja = PanelContainer.new()
-	var estilo: StyleBoxFlat = StyleBoxFlat.new()
-	estilo.bg_color = Color(0.03, 0.05, 0.06, 0.85)
-	estilo.border_color = AMARILLO
-	estilo.set_border_width_all(2)
-	estilo.set_corner_radius_all(10)
-	estilo.content_margin_left = 14.0
-	estilo.content_margin_right = 14.0
-	estilo.content_margin_top = 8.0
-	estilo.content_margin_bottom = 10.0
-	_carga_caja.add_theme_stylebox_override("panel", estilo)
-	_carga_caja.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_carga_caja.set_anchors_preset(Control.PRESET_CENTER)
-	_carga_caja.offset_left = -170.0
-	_carga_caja.offset_right = 170.0
-	_carga_caja.offset_top = 90.0
-	_carga_caja.offset_bottom = 160.0
-	_carga_caja.visible = false
-	_capa.add_child(_carga_caja)
-	var columna: VBoxContainer = VBoxContainer.new()
-	columna.add_theme_constant_override("separation", 6)
-	_carga_caja.add_child(columna)
-	_carga_texto = _etiqueta(18, AMARILLO)
-	_carga_texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	columna.add_child(_carga_texto)
-	_carga_barra = ProgressBar.new()
-	_carga_barra.min_value = 0.0
-	_carga_barra.max_value = 100.0
-	_carga_barra.show_percentage = false
-	_carga_barra.custom_minimum_size = Vector2(300.0, 14.0)
-	var fondo: StyleBoxFlat = StyleBoxFlat.new()
-	fondo.bg_color = Color(0.15, 0.17, 0.18)
-	fondo.set_corner_radius_all(6)
-	var relleno: StyleBoxFlat = StyleBoxFlat.new()
-	relleno.bg_color = AMARILLO
-	relleno.set_corner_radius_all(6)
-	_carga_barra.add_theme_stylebox_override("background", fondo)
-	_carga_barra.add_theme_stylebox_override("fill", relleno)
-	_carga_barra.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	columna.add_child(_carga_barra)
-
-
-func _mostrar_carga() -> void:
-	if _carga_caja != null:
-		_carga_caja.visible = false
-	return
-	var accion: String = "Usando"
-	if _interactuar.actual is EstacionCarga:
-		accion = "Cargando batería"
-	elif _interactuar.actual == _terminal:
-		accion = "Activando punto"
-	var porcentaje: float = clampf(_interactuar.progreso, 0.0, 1.0) * 100.0
-	_carga_texto.text = "%s  %d%%" % [accion, int(porcentaje)]
-	_carga_barra.value = porcentaje
-	_carga_caja.visible = true
 
 
 func _resaltar_barras() -> void:
