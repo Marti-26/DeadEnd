@@ -2,6 +2,24 @@ extends CanvasLayer
 
 const FUENTE_MENU: FontFile = preload("res://assets/font/Silkscreen/Silkscreen-Regular.ttf")
 const FUENTE_FLECHA: FontFile = preload("res://assets/font/DeadEndPixel.ttf")
+const FUENTE_TECLA: FontFile = preload("res://assets/font/ShareTechMono-Regular.ttf")
+const CONTROLES: Array[Array] = [
+	["W A S D", "Moverse"],
+	["SHIFT", "Sigilo: lento, sin ruido"],
+	["ESPACIO", "Dash: rápido, pero ruidoso"],
+	["Q", "Audífonos: calman, pero dejas de oír"],
+	["F", "Linterna"],
+	["E", "Interactuar, activar terminales y hablar"],
+	["M", "Mapa en el celular"],
+	["Camina hacia una banca", "Esconderte debajo de ella"],
+]
+const Y_CONTROLES: float = 262.0
+const SEPARACION_CONTROLES: float = 76.0
+const X_COLUMNA_2: float = 560.0
+const TAMANO_TECLA: Vector2 = Vector2(124.0, 58.0)
+const CREMA: Color = Color(0.98, 0.94, 0.9)
+const BORDE_TECLA: Color = Color(0.7, 0.64, 0.58)
+const TINTA: Color = Color(0.12, 0.1, 0.1)
 const ESCENA_FONDO: String = "res://assets/menu_principal/deadend_menu.glb"
 const SCRIPT_FONDO: String = "res://assets/menu_principal/fondo_menu.gd"
 const MENU_PRINCIPAL: String = "res://assets/menu_principal/menu_principal.tscn"
@@ -66,6 +84,12 @@ var _vista: SubViewport = null
 var _pantalla: TextureRect = null
 var _velo: TextureRect = null
 var _contenido: Control = null
+var _opciones: Control = null
+var _controles: Control = null
+var _oscuro: ColorRect = null
+var _titulo: Label = null
+var _volver: Button = null
+var _fuente_tecla: FontVariation = null
 var _botones: Array[Button] = []
 var _flechas: Array[Label] = []
 var _subrayados: Array[ColorRect] = []
@@ -97,7 +121,10 @@ func _unhandled_input(evento: InputEvent) -> void:
 		return
 	if _abierto:
 		get_viewport().set_input_as_handled()
-		cerrar()
+		if _controles != null and _controles.visible:
+			_mostrar_opciones()
+		else:
+			cerrar()
 	elif _puede_pausar():
 		get_viewport().set_input_as_handled()
 		abrir()
@@ -136,7 +163,7 @@ func abrir() -> void:
 	_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	_tween.tween_property(_raiz, "modulate:a", 1.0, 0.25)
 	_tween.tween_property(_contenido, "position:x", 0.0, 0.35)
-	_botones[0].grab_focus()
+	_mostrar_opciones(false)
 
 
 func cerrar() -> void:
@@ -165,6 +192,34 @@ func _al_continuar() -> void:
 	cerrar()
 
 
+func _al_controles() -> void:
+	if _cerrando:
+		return
+	_titulo.text = "CONTROLES"
+	_opciones.visible = false
+	_controles.visible = true
+	_controles.modulate.a = 0.0
+	var t: Tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	t.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	t.tween_property(_controles, "modulate:a", 1.0, 0.25)
+	t.tween_property(_oscuro, "color:a", 0.55, 0.25)
+	_volver.grab_focus()
+
+
+func _mostrar_opciones(animar: bool = true) -> void:
+	_titulo.text = "PAUSA"
+	_controles.visible = false
+	_opciones.visible = true
+	if animar:
+		var t: Tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		t.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+		t.tween_property(_oscuro, "color:a", 0.0, 0.2)
+		_botones[1].grab_focus()
+	else:
+		_oscuro.color.a = 0.0
+		_botones[0].grab_focus()
+
+
 func _al_menu() -> void:
 	if _cerrando:
 		return
@@ -180,6 +235,7 @@ func _al_salir() -> void:
 func _construir() -> void:
 	_fuente_menu = _fuente(FUENTE_MENU, 2.0)
 	_fuente_flecha = _fuente(FUENTE_FLECHA, 0.0)
+	_fuente_tecla = _fuente(FUENTE_TECLA, 1.0)
 
 	_raiz = Control.new()
 	_raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -240,13 +296,19 @@ func _construir() -> void:
 	_velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_raiz.add_child(_velo)
 
+	_oscuro = ColorRect.new()
+	_oscuro.color = Color(0.0, 0.0, 0.0, 0.0)
+	_oscuro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_oscuro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_raiz.add_child(_oscuro)
+
 	_contenido = Control.new()
 	_contenido.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_raiz.add_child(_contenido)
 
-	var titulo: Label = _etiqueta("PAUSA", _fuente_menu, 64, TEXTO)
-	titulo.position = Vector2(X_MENU, Y_TITULO)
-	_contenido.add_child(titulo)
+	_titulo = _etiqueta("PAUSA", _fuente_menu, 64, TEXTO)
+	_titulo.position = Vector2(X_MENU, Y_TITULO)
+	_contenido.add_child(_titulo)
 
 	var linea: ColorRect = ColorRect.new()
 	linea.color = Color(AMBAR, 0.55)
@@ -255,28 +317,92 @@ func _construir() -> void:
 	linea.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_contenido.add_child(linea)
 
+	_opciones = Control.new()
+	_opciones.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_contenido.add_child(_opciones)
 	var opciones: Array[Array] = [
 		["CONTINUAR", _al_continuar],
+		["CONTROLES", _al_controles],
 		["MENÚ PRINCIPAL", _al_menu],
 		["SALIR DEL JUEGO", _al_salir],
 	]
 	for i: int in opciones.size():
-		_crear_boton(str(opciones[i][0]), opciones[i][1] as Callable, Vector2(X_MENU + 30.0, Y_OPCIONES + SEPARACION * float(i)))
-	for i: int in _botones.size():
-		var arriba: Button = _botones[(i - 1 + _botones.size()) % _botones.size()]
-		var abajo: Button = _botones[(i + 1) % _botones.size()]
+		_crear_boton(str(opciones[i][0]), opciones[i][1] as Callable, Vector2(X_MENU + 30.0, Y_OPCIONES + SEPARACION * float(i)), _opciones)
+	for i: int in opciones.size():
+		var arriba: Button = _botones[(i - 1 + opciones.size()) % opciones.size()]
+		var abajo: Button = _botones[(i + 1) % opciones.size()]
 		_botones[i].focus_neighbor_top = _botones[i].get_path_to(arriba)
 		_botones[i].focus_neighbor_bottom = _botones[i].get_path_to(abajo)
 
 	var ayuda: Label = _etiqueta("ESC  ·  VOLVER AL JUEGO", _fuente_menu, 14, TEXTO_TENUE)
 	ayuda.add_theme_constant_override("shadow_outline_size", 0)
-	ayuda.position = Vector2(X_MENU + 4.0, Y_OPCIONES + SEPARACION * 3.0 + 40.0)
-	_contenido.add_child(ayuda)
+	ayuda.position = Vector2(X_MENU + 4.0, Y_OPCIONES + SEPARACION * float(opciones.size()) + 24.0)
+	_opciones.add_child(ayuda)
+
+	_construir_controles()
 
 	get_viewport().size_changed.connect(_reubicar)
 
 
-func _crear_boton(texto: String, accion: Callable, posicion: Vector2) -> void:
+func _construir_controles() -> void:
+	_controles = Control.new()
+	_controles.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_controles.visible = false
+	_contenido.add_child(_controles)
+	var mitad: int = ceili(float(CONTROLES.size()) * 0.5)
+	for i: int in CONTROLES.size():
+		var columna: int = 0 if i < mitad else 1
+		var fila: int = i if i < mitad else i - mitad
+		var x: float = X_MENU if columna == 0 else X_COLUMNA_2
+		var y: float = Y_CONTROLES + SEPARACION_CONTROLES * float(fila)
+		_crear_tecla(str(CONTROLES[i][0]), str(CONTROLES[i][1]), Vector2(x, y))
+	var y_volver: float = Y_CONTROLES + SEPARACION_CONTROLES * float(mitad) + 6.0
+	_volver = _crear_boton("VOLVER", _mostrar_opciones.bind(true), Vector2(X_MENU + 30.0, y_volver), _controles)
+	_volver.focus_neighbor_top = _volver.get_path_to(_volver)
+	_volver.focus_neighbor_bottom = _volver.get_path_to(_volver)
+
+
+func _crear_tecla(tecla: String, descripcion: String, posicion: Vector2) -> void:
+	var caja: Panel = Panel.new()
+	var estilo: StyleBoxFlat = StyleBoxFlat.new()
+	estilo.bg_color = CREMA
+	estilo.border_color = BORDE_TECLA
+	estilo.set_border_width_all(3)
+	estilo.border_width_bottom = 5
+	estilo.set_corner_radius_all(8)
+	caja.add_theme_stylebox_override("panel", estilo)
+	caja.position = posicion
+	caja.size = TAMANO_TECLA
+	caja.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_controles.add_child(caja)
+	var larga: bool = tecla.length() > 8
+	var texto_tecla: Label = Label.new()
+	texto_tecla.text = tecla
+	texto_tecla.add_theme_font_override("font", _fuente_tecla)
+	texto_tecla.add_theme_font_size_override("font_size", 14 if larga else (16 if tecla.length() > 2 else 22))
+	texto_tecla.add_theme_color_override("font_color", TINTA)
+	texto_tecla.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	texto_tecla.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	texto_tecla.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	texto_tecla.set_anchors_preset(Control.PRESET_FULL_RECT)
+	texto_tecla.offset_left = 6.0
+	texto_tecla.offset_right = -6.0
+	texto_tecla.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	caja.add_child(texto_tecla)
+	var texto: Label = Label.new()
+	texto.text = descripcion
+	texto.add_theme_font_override("font", _fuente_tecla)
+	texto.add_theme_font_size_override("font_size", 18)
+	texto.add_theme_color_override("font_color", TEXTO)
+	texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	texto.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	texto.position = posicion + Vector2(TAMANO_TECLA.x + 16.0, 0.0)
+	texto.size = Vector2(290.0, TAMANO_TECLA.y)
+	texto.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_controles.add_child(texto)
+
+
+func _crear_boton(texto: String, accion: Callable, posicion: Vector2, padre: Control) -> Button:
 	var boton: Button = Button.new()
 	boton.text = texto
 	boton.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -292,7 +418,7 @@ func _crear_boton(texto: String, accion: Callable, posicion: Vector2) -> void:
 	boton.size = Vector2(420.0, 46.0)
 	boton.pressed.connect(accion)
 	boton.mouse_entered.connect(boton.grab_focus)
-	_contenido.add_child(boton)
+	padre.add_child(boton)
 
 	var flecha: Label = _etiqueta("▸", _fuente_flecha, 28, AMBAR)
 	flecha.position = Vector2(-30.0, 4.0)
@@ -312,6 +438,7 @@ func _crear_boton(texto: String, accion: Callable, posicion: Vector2) -> void:
 	_botones.append(boton)
 	_flechas.append(flecha)
 	_subrayados.append(subrayado)
+	return boton
 
 
 func _al_enfocar(subrayado: ColorRect, enfocado: bool) -> void:

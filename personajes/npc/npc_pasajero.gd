@@ -1,7 +1,7 @@
 class_name NpcPasajero
 extends Node3D
 
-@export var tecla: String = "hablar"
+@export var tecla: String = "usar"
 @export var alcance: float = 2.0
 @export var nombre_dialogo: String = "PASAJERO"
 @export var frases: Array[String] = []

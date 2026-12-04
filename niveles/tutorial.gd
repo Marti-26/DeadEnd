@@ -31,7 +31,7 @@ const PASOS: Array[Dictionary] = [
 	{"id": "dash", "desde_x": -23.5, "texto": "Presiona ESPACIO para hacer un dash: es rápido, pero hace mucho ruido.\n"},
 	{"id": "cartel", "desde_x": -21.5, "texto": "¿Ves el cartel que señala la flecha? Puedes hacer clic sobre los carteles para leerlos.\nÁbrelo con un clic y ciérralo haciendo clic afuera."},
 	{"id": "terminal", "desde_x": -12.0, "texto": "Esa pantalla es un punto de activación. Mantén E para activarlo.\nActívalos todos para que el metro te deje avanzar."},
-	{"id": "chico", "desde_x": -6.0, "texto": "Hay alguien más adelante.\nAcércate y presiona R para hablar con él."},
+	{"id": "chico", "desde_x": -6.0, "texto": "Hay alguien más adelante.\nAcércate y presiona E para hablar con él."},
 	{"id": "esconderse", "desde_x": -2.0, "texto": "Haz lo que te dijo: escóndete bajo la banca que señala la flecha.\nSolo camina hacia ella y entrarás sola. Para salir, solo debes caminar"},
 	{"id": "salida", "desde_x": 1.5, "texto": "Eso es todo.\nSube por la escalera del fondo, desde aqui estas por tú cuenta."},
 ]
@@ -898,7 +898,7 @@ func _atender_chico(delta: float) -> void:
 			_charla = -1
 			_charla_hecha = true
 		return
-	if not Input.is_action_just_pressed("hablar") or dialogo.esta_visible():
+	if not Input.is_action_just_pressed("usar") or dialogo.esta_visible():
 		return
 	var d: Vector3 = _chico.global_position - _jugador.global_position
 	if Vector2(d.x, d.z).length() > 2.4:
