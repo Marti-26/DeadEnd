@@ -132,6 +132,9 @@ func _ready() -> void:
 	_mejorar_escaleras()
 	_extender_anden()
 	_conectar_salida()
+	var esconderse: Node = personaje.get_node_or_null("Esconderse")
+	if esconderse != null:
+		esconderse.queue_free()
 	for ruta: String in ["DetallesAnden/Rejilla", "DetallesAnden/RegistroMantenimiento"]:
 		var cartel_piso: Node = estacion.get_node_or_null(ruta)
 		if cartel_piso != null:
