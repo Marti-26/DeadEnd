@@ -73,6 +73,7 @@ class MaterialesMetro:
 @export var x_parada: float = 0.0
 @export var solo_descenso: bool = false
 @export var puertas_x: Array[float] = [-7.5, 0.0, 7.5]
+@export var limites_borde_anden: Vector2 = Vector2.ZERO
 @export var filtro_pantalla: bool = false
 @export var energia_ventanas: float = 2.4
 @export var alcance_ventanas: float = 7.5
@@ -110,6 +111,7 @@ const ALTO: float = 2.7
 const ALTO_PUERTA: float = 2.1
 const ANCHO_PUERTA: float = 1.4
 const Z_COMPUERTA: float = -1.85
+const SEMIANCHO_COMPUERTA: float = 0.9
 const LIMITE_TREN_DE_PASO: float = 70.0
 const VELOCIDAD_TREN_DE_PASO: float = 24.0
 const Z_ANDEN_SEGURO: float = Z_COMPUERTA - 0.45
@@ -159,6 +161,7 @@ var hojas: Array[PuertaMovil] = []
 var formas_puerta: Array[CollisionShape3D] = []
 var compuertas: Array[PuertaMovil] = []
 var formas_compuerta: Array[CollisionShape3D] = []
+var bloqueo_anden: CollisionShape3D
 var indicadores: Array[MeshInstance3D] = []
 var luces_ventana: Array[SpotLight3D] = []
 var _m: MaterialesMetro = MaterialesMetro.new()
@@ -456,8 +459,10 @@ func _mover_puertas() -> void:
 	var cerradas: bool = apertura < 0.9
 	for f: CollisionShape3D in formas_puerta:
 		f.disabled = not cerradas
+	if bloqueo_anden != null:
+		bloqueo_anden.disabled = estado == Estado.DETENIDO and not cerradas
 	for f: CollisionShape3D in formas_compuerta:
-		f.disabled = not cerradas
+		f.disabled = bloqueo_anden != null or not cerradas
 	var m: StandardMaterial3D = _m.verde if apertura > 0.5 else _m.rojo
 	for i: MeshInstance3D in indicadores:
 		i.material_override = m
@@ -472,6 +477,7 @@ func _construir() -> void:
 	formas_puerta.clear()
 	compuertas.clear()
 	formas_compuerta.clear()
+	bloqueo_anden = null
 	indicadores.clear()
 	luces_ventana.clear()
 	_materiales()
@@ -985,13 +991,22 @@ func _compuertas() -> void:
 			compuertas.append(PuertaMovil.new(h, cx + lado * 0.45, cx + lado * 1.35))
 			var luz: MeshInstance3D = _esfera(raiz, 0.045, Vector3(cx + lado * 0.95, 0.9, Z_COMPUERTA), _m.rojo)
 			indicadores.append(luz)
-		var f: CollisionShape3D = CollisionShape3D.new()
-		var b: BoxShape3D = BoxShape3D.new()
-		b.size = Vector3(1.8, 2.0, 0.3)
-		f.shape = b
-		f.position = Vector3(cx, 1.0, Z_COMPUERTA)
-		choque.add_child(f)
-		formas_compuerta.append(f)
+		formas_compuerta.append(_forma_borde_anden(choque, cx - SEMIANCHO_COMPUERTA, cx + SEMIANCHO_COMPUERTA))
+
+	if limites_borde_anden.y > limites_borde_anden.x:
+		bloqueo_anden = _forma_borde_anden(choque, limites_borde_anden.x, limites_borde_anden.y)
+		for forma: CollisionShape3D in formas_compuerta:
+			forma.disabled = true
+
+
+func _forma_borde_anden(choque: StaticBody3D, desde: float, hasta: float) -> CollisionShape3D:
+	var forma := CollisionShape3D.new()
+	var caja := BoxShape3D.new()
+	caja.size = Vector3(hasta - desde, 2.0, 0.3)
+	forma.shape = caja
+	forma.position = Vector3((desde + hasta) * 0.5, 1.0, Z_COMPUERTA)
+	choque.add_child(forma)
+	return forma
 
 
 func _nodo(padre: Node3D, nombre: String) -> Node3D:

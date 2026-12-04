@@ -78,10 +78,10 @@ func _dibujar_vidas() -> void:
 	var restantes: int = Partida.obtener_intentos_restantes()
 	for indice: int in Partida.MAX_INTENTOS:
 		var disponible: bool = indice < restantes
-		_vidas.draw_set_transform(Vector2(2 + indice * 38, 1))
-		_vidas.draw_polyline(borde, Color("171018"), 5.0, true)
-		_vidas.draw_colored_polygon(relleno, Color("df4661") if disponible else Color("231a24"))
-		_vidas.draw_polyline(borde, Color("ff9dac") if disponible else Color("9d858f"), 1.5, true)
+		_vidas.draw_set_transform(Vector2(60 + indice * 25, 6), 0.0, Vector2(0.68, 0.68))
+		if disponible:
+			_vidas.draw_colored_polygon(relleno, Color("d85d69"))
+		_vidas.draw_polyline(borde, Color("ee8b93") if disponible else Color("647581"), 1.5, true)
 
 
 func _process(delta: float) -> void:

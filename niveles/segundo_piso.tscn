@@ -11,7 +11,6 @@
 [ext_resource type="AudioStream" uid="uid://dko1vuws25jap" path="res://Sonidos/Jugador/pasos.wav" id="9_gvgpu"]
 [ext_resource type="AudioStream" uid="uid://butc8q385uggq" path="res://Sonidos/Jugador/latidos.wav" id="10_yifmd"]
 [ext_resource type="AudioStream" uid="uid://c51ft5btj10h4" path="res://Sonidos/Jugador/respircion.wav" id="11_7mudl"]
-[ext_resource type="AudioStream" uid="uid://brrvnuha2x01g" path="res://Sonidos/Efectos/audio1.wav" id="12_6m142"]
 [ext_resource type="AudioStream" uid="uid://bkiffdughthbl" path="res://Sonidos/Efectos/linterna.wav" id="13_oa7xj"]
 [ext_resource type="AudioStream" uid="uid://xesjpdslfwad" path="res://Sonidos/Efectos/Celular.mp3" id="14_67o5q"]
 [ext_resource type="AudioStream" uid="uid://c6xn87qsspf2s" path="res://Sonidos/Jugador/meow2.mp3" id="15_8y4mi"]
@@ -157,8 +156,6 @@ volume_db = -15.0
 bus = &"Juego"
 
 [node name="MusicaAudifonos" type="AudioStreamPlayer" parent="Personaje" unique_id=1547369580]
-stream = ExtResource("12_6m142")
-volume_db = -5.0
 bus = &"MusicaAudifonos"
 
 [node name="Linterna" type="AudioStreamPlayer" parent="Personaje" unique_id=1856551513]
