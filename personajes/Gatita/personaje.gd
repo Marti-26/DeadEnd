@@ -54,6 +54,7 @@ const RADIO_AUDICION_AUDIFONOS: float = 3.0
 const ESTRES_MAX: float = 100.0
 const TASA_ESTRES_OSCURIDAD: float = 3.0
 const TASA_ESTRES_CRIATURA: float = 2.5
+const FACTOR_CRIATURA_AUDIFONOS: float = 0.4
 const RADIO_ESTRES_CRIATURA: float = 5.0
 const UMBRAL_ESTRES_VIBRACION: float = 55.0
 const RADIO_JADEO: float = 10.0
@@ -200,6 +201,8 @@ func _actualizar_sonidos_estres(delta: float) -> void:
 
 func _reducir_estres_audifonos(delta: float) -> void:
 	if not audifonos_activos:
+		return
+	if _contar_criaturas_cercanas() > 0 and not is_in_group(Grupos.ESCONDIDOS) and not is_in_group(Grupos.ZONA_SEGURA):
 		return
 
 	estres = maxf(0.0, estres - REDUCCION_ESTRES_AUDIFONOS * delta)
@@ -384,7 +387,8 @@ func _actualizar_estres(delta: float) -> void:
 		delta_estres += TASA_ESTRES_OSCURIDAD
 	var criaturas_cercanas: int = _contar_criaturas_cercanas()
 	if criaturas_cercanas > 0:
-		delta_estres += TASA_ESTRES_CRIATURA * float(criaturas_cercanas)
+		var tasa_criatura: float = TASA_ESTRES_CRIATURA * (FACTOR_CRIATURA_AUDIFONOS if audifonos_activos else 1.0)
+		delta_estres += tasa_criatura * float(criaturas_cercanas)
 	if delta_estres > 0.0:
 		sumar_estres(delta_estres * delta)
 	elif estres < ESTRES_MAX:
