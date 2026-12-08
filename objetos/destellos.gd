@@ -9,23 +9,23 @@ extends MeshInstance3D
 	set(valor):
 		textura = valor
 		_configurar()
-@export var color_brillo: Color = Color(1.0, 0.72, 0.25):
+@export var color_brillo: Color = Color(1.0, 0.84, 0.55):
 	set(valor):
 		color_brillo = valor
 		_configurar()
-@export_range(0.0, 1.0) var intensidad: float = 0.55:
+@export_range(0.0, 1.0) var intensidad: float = 0.2:
 	set(valor):
 		intensidad = valor
 		_configurar()
-@export var ancho_brillo: float = 0.09:
+@export var ancho_brillo: float = 0.16:
 	set(valor):
 		ancho_brillo = valor
 		_configurar()
-@export var cada: float = 3.5:
+@export var cada: float = 6.5:
 	set(valor):
 		cada = valor
 		_configurar()
-@export var duracion_cruce: float = 0.9:
+@export var duracion_cruce: float = 1.6:
 	set(valor):
 		duracion_cruce = valor
 		_configurar()
@@ -40,7 +40,9 @@ uniform float intensidad = 0.55;
 uniform float ancho = 0.09;
 uniform float progreso = 2.0;
 void fragment() {
-	float forma = usar_textura ? texture(textura, UV).a : 1.0;
+	vec4 papel = usar_textura ? texture(textura, UV) : vec4(1.0);
+	float forma = papel.a;
+	float claridad = dot(papel.rgb, vec3(0.299, 0.587, 0.114));
 	float p = clamp(progreso, -1.0, 2.0);
 	float pos = mix(-0.25, 1.25, p);
 	float diagonal = (UV.x + UV.y * 0.5) / 1.5;
@@ -48,7 +50,7 @@ void fragment() {
 	float banda = clamp(1.0 - distancia / max(ancho, 0.005), 0.0, 1.0);
 	banda = banda * banda * (3.0 - 2.0 * banda) * step(0.0, p) * step(p, 1.0);
 	ALBEDO = color.rgb;
-	ALPHA = clamp(banda * intensidad * forma, 0.0, 1.0);
+	ALPHA = clamp(banda * intensidad * forma * mix(0.35, 1.0, claridad), 0.0, 1.0);
 }
 """
 
