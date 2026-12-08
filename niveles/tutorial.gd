@@ -779,6 +779,9 @@ func _ampliar_pasillo(escena: Node) -> void:
 			caja.size.x = ampliacion
 			forma.shape = caja
 			forma.position.x = centro
+	var barrera: Node3D = copia.get_node_or_null("MuroBarrera") as Node3D
+	if barrera != null:
+		_cerrar_huecos_barrera(copia, barrera, borde - 1.5)
 	escena.add_child(copia)
 	var limite: Node = estacion.get_node_or_null("LimiteIzq")
 	if limite != null:
@@ -797,6 +800,41 @@ func _ampliar_pasillo(escena: Node) -> void:
 			luz.set("tubo", padre.get_node_or_null("Tubo"))
 			luz.set("cono", padre.get_node_or_null("Cono"))
 		escena.add_child(doble)
+
+
+func _cerrar_huecos_barrera(copia: Node3D, barrera: Node3D, desde: float) -> void:
+	var vidrio: StandardMaterial3D = StandardMaterial3D.new()
+	vidrio.albedo_color = Color(0.62, 0.8, 0.9, 0.32)
+	vidrio.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	vidrio.roughness = 0.1
+	vidrio.metallic = 0.2
+	var laton: StandardMaterial3D = StandardMaterial3D.new()
+	laton.albedo_color = Color(0.72, 0.58, 0.3)
+	laton.metallic = 0.7
+	laton.roughness = 0.35
+	for cx: float in [-7.5, 0.0, 7.5]:
+		if cx < desde:
+			continue
+		var forma: CollisionShape3D = CollisionShape3D.new()
+		var caja: BoxShape3D = BoxShape3D.new()
+		caja.size = Vector3(1.8, 2.0, 0.3)
+		forma.shape = caja
+		forma.position = Vector3(cx, 0.0, 0.0)
+		barrera.add_child(forma)
+		for lado: float in [-1.0, 1.0]:
+			_caja_compuerta(copia, Vector3(0.86, 0.8, 0.04), Vector3(cx + lado * 0.45, 0.45, barrera.position.z), vidrio)
+			_caja_compuerta(copia, Vector3(0.86, 0.05, 0.06), Vector3(cx + lado * 0.45, 0.87, barrera.position.z), laton)
+
+
+func _caja_compuerta(padre: Node3D, tam: Vector3, pos: Vector3, material: Material) -> void:
+	var malla: MeshInstance3D = MeshInstance3D.new()
+	var caja: BoxMesh = BoxMesh.new()
+	caja.size = tam
+	malla.mesh = caja
+	malla.material_override = material
+	malla.position = pos
+	malla.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	padre.add_child(malla)
 
 
 func _acortar_pasillo(escena: Node) -> void:
