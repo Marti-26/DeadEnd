@@ -126,6 +126,10 @@ var _aviso_bloqueo: float = 0.0
 var _guias: Array[Dictionary] = []
 var _guia_tiempo: float = 0.0
 var _barrera_escalera: StaticBody3D = null
+var _aviso_saltar: Label = null
+var _confirmar_saltar: float = 0.0
+const TEXTO_SALTAR: String = "TAB · SALTAR TUTORIAL"
+const TEXTO_CONFIRMAR: String = "PRESIONA TAB OTRA VEZ PARA SALTAR EL TUTORIAL"
 
 
 func _ready() -> void:
@@ -210,6 +214,7 @@ func _process(delta: float) -> void:
 		_jugador = get_tree().get_first_node_in_group(Grupos.JUGADOR) as Personaje
 		return
 	_mover_camara(delta)
+	_actualizar_aviso_saltar(delta)
 	_atender_chico(delta)
 	var tapada: bool = _charla >= 0 or Dialogo.obtener(get_tree()).esta_visible()
 	_raiz.modulate.a = move_toward(_raiz.modulate.a, 0.0 if tapada else 1.0, delta * 5.0)
@@ -344,10 +349,50 @@ func _terminar() -> void:
 	Partida.cambiar_escena(escena_juego)
 
 
+func _unhandled_input(evento: InputEvent) -> void:
+	if _terminado or not (evento is InputEventKey):
+		return
+	var tecla: InputEventKey = evento as InputEventKey
+	if not tecla.pressed or tecla.echo or tecla.physical_keycode != KEY_TAB:
+		return
+	get_viewport().set_input_as_handled()
+	if _confirmar_saltar > 0.0:
+		_aviso_saltar.text = "SALTANDO TUTORIAL..."
+		_terminar()
+		return
+	_confirmar_saltar = 3.0
+	_aviso_saltar.text = TEXTO_CONFIRMAR
+	_aviso_saltar.add_theme_color_override("font_color", AMARILLO)
+
+
+func _actualizar_aviso_saltar(delta: float) -> void:
+	if _aviso_saltar == null or _confirmar_saltar <= 0.0:
+		return
+	_confirmar_saltar -= delta
+	if _confirmar_saltar <= 0.0:
+		_aviso_saltar.text = TEXTO_SALTAR
+		_aviso_saltar.add_theme_color_override("font_color", Color(0.78, 0.96, 0.92, 0.55))
+
+
 func _construir_interfaz() -> void:
 	_capa = CanvasLayer.new()
 	_capa.layer = 4
 	add_child(_capa)
+	_aviso_saltar = Label.new()
+	_aviso_saltar.text = TEXTO_SALTAR
+	_aviso_saltar.add_theme_font_override("font", FUENTE)
+	_aviso_saltar.add_theme_font_size_override("font_size", 18)
+	_aviso_saltar.add_theme_color_override("font_color", Color(0.78, 0.96, 0.92, 0.55))
+	_aviso_saltar.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.8))
+	_aviso_saltar.add_theme_constant_override("outline_size", 6)
+	_aviso_saltar.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_aviso_saltar.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_aviso_saltar.offset_left = -720.0
+	_aviso_saltar.offset_right = -24.0
+	_aviso_saltar.offset_top = 72.0
+	_aviso_saltar.offset_bottom = 102.0
+	_aviso_saltar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_capa.add_child(_aviso_saltar)
 	_raiz = Control.new()
 	_raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_raiz.mouse_filter = Control.MOUSE_FILTER_IGNORE
