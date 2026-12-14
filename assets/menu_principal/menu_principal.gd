@@ -1,5 +1,6 @@
 extends Node
 
+const CONFIRMACION: GDScript = preload("res://interfaz/confirmacion.gd")
 const FUENTE_MENU: FontFile = preload("res://assets/font/Silkscreen/Silkscreen-Regular.ttf")
 const FUENTE_FLECHA: FontFile = preload("res://assets/font/DeadEndPixel.ttf")
 const SIMBOLOS: String = "#%&@$?!*/\\|<>~^=+"
@@ -16,6 +17,8 @@ const TEXTO_TENUE: Color = Color(0.5, 0.72, 0.82)
 const BRILLO_CIAN: Color = Color(0.25, 0.85, 1.0)
 const AMBAR: Color = Color(1.0, 0.68, 0.36)
 const VERDE: Color = Color(0.45, 1.0, 0.58)
+const Y_SECUNDARIAS: float = 372.0
+const SEPARACION_SECUNDARIAS: float = 42.0
 
 @onready var fondo: FondoMenu = $Fondo
 @onready var ambiente: AudioStreamPlayer = $Ambiente
@@ -43,6 +46,12 @@ var _glitch: float = 0.0
 var _enfocado: bool = false
 var _silencio: bool = true
 var _saliendo: bool = false
+var _bloqueado: bool = false
+var _secundarias: Array[Button] = []
+var _flechas_secundarias: Array[Label] = []
+var _subrayados_secundarias: Array[ColorRect] = []
+var _boton_controles: Button
+var _boton_salir: Button
 
 
 func _ready() -> void:
@@ -63,12 +72,15 @@ func _process(delta: float) -> void:
 	_brillo = lerpf(_brillo, objetivo, minf(1.0, delta * 30.0))
 	_pintar()
 	_animar_titulo(delta)
+	var pulso: float = 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.005)
+	for i: int in _secundarias.size():
+		_flechas_secundarias[i].visible = _secundarias[i].has_focus() and pulso > 0.35
 
 
 func _unhandled_input(evento: InputEvent) -> void:
-	if _saliendo:
+	if _saliendo or _bloqueado:
 		return
-	if evento.is_action_pressed("ui_accept") and not _jugar.has_focus():
+	if evento.is_action_pressed("ui_accept") and get_viewport().gui_get_focus_owner() == null:
 		_jugar.grab_focus()
 		get_viewport().set_input_as_handled()
 
@@ -175,6 +187,8 @@ func _construir() -> void:
 	_subrayado.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_contenido.add_child(_subrayado)
 
+	_construir_secundarias()
+
 	_flecha = _etiqueta("▸", _fuente_flecha, 30, TEXTO)
 	_flecha.position = Vector2(X_TEXTO - 30.0, Y_OPCION - 20.0)
 	_flecha.visible = false
@@ -188,6 +202,114 @@ func _construir() -> void:
 	_negro.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_negro.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	capa_negra.add_child(_negro)
+
+
+func _construir_secundarias() -> void:
+	var opciones: Array[Array] = [["CONTROLES", _al_controles]]
+	# En la versión web no se puede cerrar el juego desde dentro.
+	if not OS.has_feature("web"):
+		opciones.append(["SALIR DEL JUEGO", _al_salir])
+	for i: int in opciones.size():
+		var boton: Button = Button.new()
+		boton.text = str(opciones[i][0])
+		boton.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		boton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		boton.add_theme_font_override("font", _fuente_menu)
+		boton.add_theme_font_size_override("font_size", 20)
+		for estado: String in ["normal", "hover", "pressed", "focus", "hover_pressed"]:
+			boton.add_theme_stylebox_override(estado, StyleBoxEmpty.new())
+		boton.add_theme_color_override("font_color", TEXTO_TENUE)
+		for estado_color: String in ["font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+			boton.add_theme_color_override(estado_color, TEXTO.lerp(AMBAR, 0.25))
+		boton.position = Vector2(X_TEXTO, Y_SECUNDARIAS + SEPARACION_SECUNDARIAS * float(i))
+		boton.size = Vector2(280.0, 34.0)
+		boton.pressed.connect(opciones[i][1] as Callable)
+		boton.mouse_entered.connect(_al_pasar_secundaria.bind(boton))
+		boton.focus_entered.connect(_al_enfocar_secundaria.bind(i, true))
+		boton.focus_exited.connect(_al_enfocar_secundaria.bind(i, false))
+		_contenido.add_child(boton)
+		var flecha: Label = _etiqueta("▸", _fuente_flecha, 20, AMBAR)
+		flecha.position = Vector2(-22.0, 4.0)
+		flecha.visible = false
+		boton.add_child(flecha)
+		var subrayado: ColorRect = ColorRect.new()
+		subrayado.color = AMBAR
+		subrayado.position = Vector2(2.0, 30.0)
+		subrayado.size = Vector2(boton.get_minimum_size().x - 4.0, 1.0)
+		subrayado.scale.x = 0.0
+		subrayado.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		boton.add_child(subrayado)
+		_secundarias.append(boton)
+		_flechas_secundarias.append(flecha)
+		_subrayados_secundarias.append(subrayado)
+		if opciones[i][1] == _al_controles:
+			_boton_controles = boton
+		else:
+			_boton_salir = boton
+	var todos: Array[Button] = [_jugar]
+	todos.append_array(_secundarias)
+	for i: int in todos.size():
+		var arriba: Button = todos[(i - 1 + todos.size()) % todos.size()]
+		var abajo: Button = todos[(i + 1) % todos.size()]
+		todos[i].focus_neighbor_top = todos[i].get_path_to(arriba)
+		todos[i].focus_neighbor_bottom = todos[i].get_path_to(abajo)
+		todos[i].focus_previous = todos[i].get_path_to(arriba)
+		todos[i].focus_next = todos[i].get_path_to(abajo)
+	_divisor.size.y = (Y_SECUNDARIAS + SEPARACION_SECUNDARIAS * float(_secundarias.size() - 1) + 22.0) - _divisor.position.y
+
+
+func _al_pasar_secundaria(boton: Button) -> void:
+	if not _saliendo and not _bloqueado:
+		boton.grab_focus()
+
+
+func _al_enfocar_secundaria(i: int, enfocado: bool) -> void:
+	if enfocado and not _silencio:
+		sonido_clic.pitch_scale = randf_range(0.9, 1.1)
+		sonido_clic.play()
+	var t: Tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	t.tween_property(_subrayados_secundarias[i], "scale:x", 1.0 if enfocado else 0.0, 0.3 if enfocado else 0.2)
+
+
+func _menu_pausa() -> Node:
+	for hijo: Node in Partida.get_children():
+		if hijo.has_method("abrir_controles"):
+			return hijo
+	return null
+
+
+func _al_controles() -> void:
+	if _saliendo or _bloqueado:
+		return
+	var menu: Node = _menu_pausa()
+	if menu == null:
+		return
+	_bloqueado = true
+	menu.connect("controles_cerrados", _al_cerrar_controles, CONNECT_ONE_SHOT)
+	menu.call("abrir_controles")
+
+
+func _al_cerrar_controles() -> void:
+	_bloqueado = false
+	_boton_controles.grab_focus()
+
+
+func _al_salir() -> void:
+	if _saliendo or _bloqueado:
+		return
+	_bloqueado = true
+	var c: Node = CONFIRMACION.new()
+	c.call("configurar", "¿ESTÁS SEGURO?", "Vas a salir del juego.")
+	add_child(c)
+	c.connect("respondido", _al_responder_salir)
+
+
+func _al_responder_salir(si: bool) -> void:
+	if si:
+		get_tree().quit()
+		return
+	_bloqueado = false
+	_boton_salir.grab_focus()
 
 
 func _etiqueta(texto: String, fuente: Font, tamano: int, color: Color) -> Label:
@@ -219,6 +341,8 @@ func _entrada() -> void:
 	_divisor.scale.y = 0.0
 	_divisor.pivot_offset = Vector2(0.0, _divisor.size.y * 0.5)
 	_jugar.modulate.a = 0.0
+	for b: Button in _secundarias:
+		b.modulate.a = 0.0
 	var t: Tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	t.tween_property(_negro, "color:a", 0.0, 1.8)
 	t.tween_property(_titulo, "modulate:a", 1.0, 1.2).set_delay(0.6)
@@ -226,6 +350,8 @@ func _entrada() -> void:
 	t.tween_property(_icono, "modulate:a", 1.0, 0.6).set_delay(2.1)
 	t.tween_property(_jugar, "modulate:a", 1.0, 0.6).set_delay(2.2)
 	t.tween_property(_jugar, "position:x", X_TEXTO, 0.6).from(X_TEXTO - 20.0).set_delay(2.2)
+	for i: int in _secundarias.size():
+		t.tween_property(_secundarias[i], "modulate:a", 1.0, 0.6).set_delay(2.35 + 0.12 * float(i))
 	t.chain().tween_callback(_enfocar_inicio)
 
 
@@ -238,7 +364,7 @@ func _enfocar_inicio() -> void:
 
 
 func _al_pasar() -> void:
-	if not _saliendo:
+	if not _saliendo and not _bloqueado:
 		_jugar.grab_focus()
 
 
@@ -262,9 +388,13 @@ func _desenfocar() -> void:
 
 
 func _al_jugar() -> void:
-	if _saliendo:
+	if _saliendo or _bloqueado:
 		return
 	_saliendo = true
+	for b: Button in _secundarias:
+		b.focus_mode = Control.FOCUS_NONE
+		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		create_tween().tween_property(b, "modulate:a", 0.0, 0.4)
 	_jugar.focus_mode = Control.FOCUS_NONE
 	_jugar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sonido_puertas.play()

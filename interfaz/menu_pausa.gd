@@ -1,5 +1,8 @@
 extends CanvasLayer
 
+signal controles_cerrados
+
+const CONFIRMACION: GDScript = preload("res://interfaz/confirmacion.gd")
 const FUENTE_MENU: FontFile = preload("res://assets/font/Silkscreen/Silkscreen-Regular.ttf")
 const FUENTE_FLECHA: FontFile = preload("res://assets/font/DeadEndPixel.ttf")
 const FUENTE_TECLA: FontFile = preload("res://assets/font/ShareTechMono-Regular.ttf")
@@ -97,6 +100,9 @@ var _fuente_menu: FontVariation = null
 var _fuente_flecha: FontVariation = null
 var _raton_previo: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _tween: Tween = null
+var _solo_controles: bool = false
+var _confirmando: bool = false
+var _boton_salir: Button = null
 
 
 func _ready() -> void:
@@ -119,9 +125,13 @@ func _unhandled_input(evento: InputEvent) -> void:
 	var tecla: InputEventKey = evento as InputEventKey
 	if not tecla.pressed or tecla.echo or tecla.physical_keycode != KEY_ESCAPE:
 		return
+	if _confirmando:
+		return
 	if _abierto:
 		get_viewport().set_input_as_handled()
-		if _controles != null and _controles.visible:
+		if _solo_controles:
+			cerrar()
+		elif _controles != null and _controles.visible:
 			_mostrar_opciones()
 		else:
 			cerrar()
@@ -166,6 +176,30 @@ func abrir() -> void:
 	_mostrar_opciones(false)
 
 
+## Abre solo la pantalla de controles (sin pausar), para el menú principal.
+func abrir_controles() -> void:
+	if _abierto:
+		return
+	if _raiz == null:
+		_construir()
+	_abierto = true
+	_cerrando = false
+	_solo_controles = true
+	_reubicar()
+	_vista.process_mode = Node.PROCESS_MODE_ALWAYS
+	_vista.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	visible = true
+	_raiz.modulate.a = 0.0
+	_contenido.position.x = -24.0
+	if _tween != null:
+		_tween.kill()
+	_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	_tween.tween_property(_raiz, "modulate:a", 1.0, 0.25)
+	_tween.tween_property(_contenido, "position:x", 0.0, 0.35)
+	_al_controles()
+
+
 func cerrar() -> void:
 	if not _abierto or _cerrando:
 		return
@@ -184,6 +218,10 @@ func _terminar_cierre() -> void:
 	visible = false
 	_vista.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_vista.process_mode = Node.PROCESS_MODE_DISABLED
+	if _solo_controles:
+		_solo_controles = false
+		controles_cerrados.emit()
+		return
 	get_tree().paused = false
 	Input.mouse_mode = _raton_previo
 
@@ -229,7 +267,28 @@ func _al_menu() -> void:
 
 
 func _al_salir() -> void:
-	get_tree().quit()
+	if _cerrando or _confirmando:
+		return
+	_confirmando = true
+	var c: Node = CONFIRMACION.new()
+	c.call("configurar", "¿ESTÁS SEGURO?", "Vas a salir del juego.")
+	add_child(c)
+	c.connect("respondido", _al_responder_salir)
+
+
+func _al_responder_salir(si: bool) -> void:
+	_confirmando = false
+	if si:
+		get_tree().quit()
+	elif _boton_salir != null:
+		_boton_salir.grab_focus()
+
+
+func _al_volver() -> void:
+	if _solo_controles:
+		cerrar()
+	else:
+		_mostrar_opciones(true)
 
 
 func _construir() -> void:
@@ -324,10 +383,14 @@ func _construir() -> void:
 		["CONTINUAR", _al_continuar],
 		["CONTROLES", _al_controles],
 		["MENÚ PRINCIPAL", _al_menu],
-		["SALIR DEL JUEGO", _al_salir],
 	]
+	# En la versión web no se puede cerrar el juego desde dentro.
+	if not OS.has_feature("web"):
+		opciones.append(["SALIR DEL JUEGO", _al_salir])
 	for i: int in opciones.size():
-		_crear_boton(str(opciones[i][0]), opciones[i][1] as Callable, Vector2(X_MENU + 30.0, Y_OPCIONES + SEPARACION * float(i)), _opciones)
+		var creado: Button = _crear_boton(str(opciones[i][0]), opciones[i][1] as Callable, Vector2(X_MENU + 30.0, Y_OPCIONES + SEPARACION * float(i)), _opciones)
+		if opciones[i][1] == _al_salir:
+			_boton_salir = creado
 	for i: int in opciones.size():
 		var arriba: Button = _botones[(i - 1 + opciones.size()) % opciones.size()]
 		var abajo: Button = _botones[(i + 1) % opciones.size()]
@@ -357,7 +420,7 @@ func _construir_controles() -> void:
 		var y: float = Y_CONTROLES + SEPARACION_CONTROLES * float(fila)
 		_crear_tecla(str(CONTROLES[i][0]), str(CONTROLES[i][1]), Vector2(x, y))
 	var y_volver: float = Y_CONTROLES + SEPARACION_CONTROLES * float(mitad) + 6.0
-	_volver = _crear_boton("VOLVER", _mostrar_opciones.bind(true), Vector2(X_MENU + 30.0, y_volver), _controles)
+	_volver = _crear_boton("VOLVER", _al_volver, Vector2(X_MENU + 30.0, y_volver), _controles)
 	_volver.focus_neighbor_top = _volver.get_path_to(_volver)
 	_volver.focus_neighbor_bottom = _volver.get_path_to(_volver)
 
