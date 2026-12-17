@@ -14,7 +14,7 @@ const ESCENA: String = "res://interfaz/dialogo.tscn"
 @export var altura_retrato: float = 0.55
 @export var retrato_tapado: float = 0.3
 @export var salto_retrato: float = 22.0
-@export var tecla_cerrar: StringName = &"hablar"
+@export var tecla_cerrar: StringName = &"usar"
 
 @onready var cuadro: Control = $Cuadro
 @onready var nombre: Label = $Cuadro/Columnas/Nombre
@@ -82,7 +82,7 @@ func _ready() -> void:
 	move_child(_retrato, 0)
 	_aviso = Label.new()
 	_aviso.name = "AvisoCerrar"
-	_aviso.text = "[R]"
+	_aviso.text = "[E]"
 	_aviso.add_theme_font_size_override("font_size", 21)
 	_aviso.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_aviso.visible = false

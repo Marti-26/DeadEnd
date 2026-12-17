@@ -26,6 +26,13 @@ var dash_tiempo = 0.0
 @onready var maullido_dash: AudioStreamPlayer = $MeowDash
 @onready var maullido_esconder: AudioStreamPlayer = $MeowEsconderse
 
+var fragmentos_snowfall: Array[AudioStream] = [
+	preload("res://Sonidos/Efectos/audio1.wav"),
+	preload("res://Sonidos/Efectos/audio2.wav"),
+	preload("res://Sonidos/Efectos/audio3.wav")
+]
+
+var siguiente_fragmento: int = 0
 var direccion = "frente"
 
 
@@ -37,20 +44,17 @@ var avance = Vector3.ZERO
 
 # 
 const ESCENA_HUD: PackedScene = preload("res://interfaz/hud.tscn")
-# Tokyo Sunset, de HoliznaCC0 (CC0 1.0).
-# https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/tokyo-sunset-lofi-peaceful-soft/
-const PISTA_AUDIFONOS: AudioStream = preload("res://Sonidos/Jugador/tokyo_sunset.mp3")
-const TASA_BATERIA_REPOSO: float = 1.0 / 4.0
-const TASA_BATERIA_LINTERNA: float = 1.0 / 2.0
-const TASA_BATERIA_AUDIFONOS: float = 1.0 / 3.0
-const TASA_BATERIA_CELULAR: float = 1.0 / 3.0
+const TASA_BATERIA_REPOSO: float = 0.0
+const TASA_BATERIA_LINTERNA: float = 1.0
+const TASA_BATERIA_AUDIFONOS: float = 2.0
+const TASA_BATERIA_CELULAR: float = 1.8
 
-const REDUCCION_ESTRES_AUDIFONOS: float = 10.0
+const REDUCCION_ESTRES_AUDIFONOS: float = 5.5
 const RADIO_AUDICION_AUDIFONOS: float = 3.0
 const ESTRES_MAX: float = 100.0
-const TASA_ESTRES_OSCURIDAD: float = 5.0
-const TASA_ESTRES_CRIATURA: float = 3.0
-const TASA_ESTRES_CRIATURA_AUDIFONOS: float = 0.2
+const TASA_ESTRES_OSCURIDAD: float = 3.0
+const TASA_ESTRES_CRIATURA: float = 2.5
+const FACTOR_CRIATURA_AUDIFONOS: float = 0.4
 const RADIO_ESTRES_CRIATURA: float = 5.0
 const UMBRAL_ESTRES_VIBRACION: float = 55.0
 const RADIO_JADEO: float = 10.0
@@ -79,8 +83,8 @@ var _luz_bombillo: OmniLight3D = null
 var linterna_encendida: bool = false
 var audifonos_activos: bool = false
 var _transicion_audifonos: String = ""
-var _bateria: float = 100.0
-var bateria: float = 100.0:
+var _bateria: float = 80.0
+var bateria: float = 80.0:
 	get:
 		return Partida.bateria if Partida.bateria >= 0.0 else _bateria
 	set(valor):
@@ -117,7 +121,6 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
-	musica_audifonos.stream = PISTA_AUDIFONOS
 	_rng_vibracion.randomize()
 	_preparar_linterna()
 	_preparar_bombillo()
@@ -137,6 +140,7 @@ func _process(delta: float) -> void:
 	_consumir_bateria(delta)
 	_actualizar_linterna()
 	_actualizar_estres(delta)
+	_reducir_estres_audifonos(delta)
 	_actualizar_vibracion_camara()
 	_actualizar_bombillo()
 	_actualizar_sonidos_estres(delta)
@@ -195,6 +199,13 @@ func _actualizar_sonidos_estres(delta: float) -> void:
 
 
 
+func _reducir_estres_audifonos(delta: float) -> void:
+	if not audifonos_activos:
+		return
+	if _contar_criaturas_cercanas() > 0 and not is_in_group(Grupos.ESCONDIDOS) and not is_in_group(Grupos.ZONA_SEGURA):
+		return
+
+	estres = maxf(0.0, estres - REDUCCION_ESTRES_AUDIFONOS * delta)
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		var tecla: InputEventKey = event as InputEventKey
@@ -216,12 +227,21 @@ func alternar_audifonos() -> void:
 	_animar_audifonos(audifonos_activos)
 	var bus_juego: int = AudioServer.get_bus_index("Juego")
 	if audifonos_activos:
+		# Elegir una de las tres partes de Snowfall
+		musica_audifonos.stop()
+		musica_audifonos.stream = fragmentos_snowfall[siguiente_fragmento]
+		musica_audifonos.bus = "MusicaAudifonos"
+		musica_audifonos.volume_db = 0.0
+		# Silenciar los sonidos normales
 		if bus_juego >= 0:
 			AudioServer.set_bus_mute(bus_juego, true)
 		musica_audifonos.play()
+		siguiente_fragmento = (siguiente_fragmento + 1) % fragmentos_snowfall.size()
 		print("Audífonos activados. Música: ", musica_audifonos.playing)
 	else:
+		# Detener Snowfall al quitar los audífonos
 		musica_audifonos.stop()
+		# Recuperar el sonido del juego
 		if bus_juego >= 0:
 			AudioServer.set_bus_mute(bus_juego, false)
 		print("Audífonos desactivados. Música: ", musica_audifonos.playing)
@@ -315,11 +335,13 @@ func _consumir_bateria(delta: float) -> void:
 	var tasa: float = TASA_BATERIA_REPOSO
 
 	if linterna_encendida:
-		tasa = TASA_BATERIA_LINTERNA
-	elif audifonos_activos:
-		tasa = TASA_BATERIA_AUDIFONOS
+		tasa += TASA_BATERIA_LINTERNA
+	if audifonos_activos:
+		tasa += TASA_BATERIA_AUDIFONOS
 	if _celular_abierto():
 		tasa += TASA_BATERIA_CELULAR
+	if tasa <= 0.0:
+		return
 	var nueva: float = maxf(0.0, bateria - tasa * delta)
 	if nueva <= 0.0 and audifonos_activos:
 		alternar_audifonos()
@@ -357,22 +379,18 @@ func sumar_estres(cantidad: float) -> void:
 
 func _actualizar_estres(delta: float) -> void:
 	if is_in_group(Grupos.ESCONDIDOS) or is_in_group(Grupos.ZONA_SEGURA):
-		if audifonos_activos:
-			sumar_estres(-REDUCCION_ESTRES_AUDIFONOS * delta)
 		if estres < ESTRES_MAX:
 			_jadeo_disparado = false
 		return
-	var criaturas_cercanas: int = _contar_criaturas_cercanas()
-	if audifonos_activos and criaturas_cercanas > 0:
-		sumar_estres(TASA_ESTRES_CRIATURA_AUDIFONOS * delta)
-		return
-	var tasa_estres: float = TASA_ESTRES_CRIATURA * float(criaturas_cercanas)
+	var delta_estres: float = 0.0
 	if _esta_en_oscuridad_absoluta():
-		tasa_estres += TASA_ESTRES_OSCURIDAD
-	if audifonos_activos:
-		tasa_estres -= REDUCCION_ESTRES_AUDIFONOS
-	if tasa_estres != 0.0:
-		sumar_estres(tasa_estres * delta)
+		delta_estres += TASA_ESTRES_OSCURIDAD
+	var criaturas_cercanas: int = _contar_criaturas_cercanas()
+	if criaturas_cercanas > 0:
+		var tasa_criatura: float = TASA_ESTRES_CRIATURA * (FACTOR_CRIATURA_AUDIFONOS if audifonos_activos else 1.0)
+		delta_estres += tasa_criatura * float(criaturas_cercanas)
+	if delta_estres > 0.0:
+		sumar_estres(delta_estres * delta)
 	elif estres < ESTRES_MAX:
 		_jadeo_disparado = false
 	elif not _jadeo_disparado:

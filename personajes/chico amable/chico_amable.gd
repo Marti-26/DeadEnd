@@ -2,7 +2,7 @@ extends CharacterBody3D
 
 enum Estado { QUIETO, ACERCARSE, HABLAR, AVISO, GOLPE, RECARGA, HUIR }
 
-@export var tecla = "hablar"
+@export var tecla = "usar"
 @export var radio_notar = 7.0
 @export var distancia_charla = 1.4
 @export var alcance_hablar = 2.0

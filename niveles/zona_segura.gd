@@ -53,7 +53,6 @@ const LADRILLO: Shader = preload("res://zona_b/ladrillo.gdshader")
 const FUENTE: FontFile = preload("res://assets/font/ShareTechMono-Regular.ttf")
 const CONO_LUZ: Shader = preload("res://zona_b/cono_luz.gdshader")
 const POSTER_PARED: Script = preload("res://objetos/poster_pared.gd")
-const DESTELLOS: Script = preload("res://objetos/destellos.gd")
 const PISO_AZUL: Color = Color(0.22, 0.25, 0.36)
 const PISO_JUNTA: Color = Color(0.06, 0.07, 0.12)
 const PARED_AZUL: Color = Color(0.13, 0.14, 0.25)
@@ -75,6 +74,8 @@ var choques: StaticBody3D
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _indice_maquina: int = 0
 var _capa_poster: CanvasLayer = null
+var _materiales_poster: Array[ShaderMaterial] = []
+var _reloj_poster: float = 0.0
 
 
 func _ready() -> void:
@@ -392,14 +393,16 @@ func _poster(p: Node3D, ruta: String, x_poster: float, nombre: String) -> void:
 	var tam: Vector2 = Vector2(poster_alto * proporcion, poster_alto)
 	var centro: Vector3 = Vector3(x_poster, poster_centro_y, Z_FONDO + 0.04)
 	_caja(p, Vector3(tam.x + 0.08, tam.y + 0.08, 0.02), centro - Vector3(0, 0, 0.015), _mat(NOCHE))
-	var mat: StandardMaterial3D = StandardMaterial3D.new()
-	mat.albedo_texture = textura
-	mat.emission_enabled = true
-	mat.emission_texture = textura
-	mat.emission = Color.WHITE
-	mat.emission_energy_multiplier = poster_brillo
-	mat.roughness = 0.8
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	var sombreado: Shader = Shader.new()
+	sombreado.code = POSTER_PARED.CODIGO_SOMBREADO
+	var mat: ShaderMaterial = ShaderMaterial.new()
+	mat.shader = sombreado
+	mat.set_shader_parameter("textura", textura)
+	mat.set_shader_parameter("tinte", Color.WHITE)
+	mat.set_shader_parameter("saturacion", 1.0)
+	mat.set_shader_parameter("brillo", poster_brillo)
+	mat.set_shader_parameter("progreso", 2.0)
+	_materiales_poster.append(mat)
 	var lamina: QuadMesh = QuadMesh.new()
 	lamina.size = tam
 	var poster: MeshInstance3D = MeshInstance3D.new()
@@ -426,21 +429,16 @@ func _poster(p: Node3D, ruta: String, x_poster: float, nombre: String) -> void:
 	borde.name = "Borde" + nombre
 	borde.visible = false
 	p.add_child(borde)
-	var azul: StandardMaterial3D = _mat(Color(0.3, 0.65, 1.0), Color(0.3, 0.65, 1.0), 2.5)
+	var ambar: StandardMaterial3D = _mat(Color(1.0, 0.68, 0.36), Color(1.0, 0.68, 0.36), 2.2)
 	var g: float = 0.025
 	var ancho_b: float = tam.x + 0.12
 	var alto_b: float = tam.y + 0.12
-	_caja(borde, Vector3(ancho_b + g, g, 0.01), centro + Vector3(0, alto_b * 0.5, 0.01), azul)
-	_caja(borde, Vector3(ancho_b + g, g, 0.01), centro + Vector3(0, -alto_b * 0.5, 0.01), azul)
-	_caja(borde, Vector3(g, alto_b + g, 0.01), centro + Vector3(-ancho_b * 0.5, 0, 0.01), azul)
-	_caja(borde, Vector3(g, alto_b + g, 0.01), centro + Vector3(ancho_b * 0.5, 0, 0.01), azul)
+	_caja(borde, Vector3(ancho_b + g, g, 0.01), centro + Vector3(0, alto_b * 0.5, 0.01), ambar)
+	_caja(borde, Vector3(ancho_b + g, g, 0.01), centro + Vector3(0, -alto_b * 0.5, 0.01), ambar)
+	_caja(borde, Vector3(g, alto_b + g, 0.01), centro + Vector3(-ancho_b * 0.5, 0, 0.01), ambar)
+	_caja(borde, Vector3(g, alto_b + g, 0.01), centro + Vector3(ancho_b * 0.5, 0, 0.01), ambar)
 	for hijo: Node in borde.get_children():
 		(hijo as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var brillo: MeshInstance3D = DESTELLOS.new() as MeshInstance3D
-	brillo.name = "Brillo" + nombre
-	brillo.set("tamano", tam)
-	brillo.position = centro + Vector3(0, 0, 0.006)
-	p.add_child(brillo)
 	if Engine.is_editor_hint():
 		return
 	var area: Area3D = Area3D.new()
@@ -686,3 +684,10 @@ func _sigue_en_otra_zona(cuerpo: Node3D) -> bool:
 		if area != null and area != area_propia and "grupo" in area and str(area.get("grupo")) == grupo and area.overlaps_body(cuerpo):
 			return true
 	return false
+
+
+func _process(delta: float) -> void:
+	_reloj_poster = fmod(_reloj_poster + delta, 3600.0)
+	for i: int in _materiales_poster.size():
+		var fase: float = fposmod(_reloj_poster + float(i) * 2.7, POSTER_PARED.CADA_BRILLO)
+		_materiales_poster[i].set_shader_parameter("progreso", fase / POSTER_PARED.DURACION_BRILLO)

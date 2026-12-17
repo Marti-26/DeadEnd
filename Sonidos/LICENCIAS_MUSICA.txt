@@ -1,0 +1,12 @@
+Música de los audífonos (Sonidos/Efectos/audio1-3.wav)
+Fuente: Pixabay Music - Pixabay Content License (https://pixabay.com/service/license-summary/)
+Sin Content ID registrado al momento de descargar (14/12/2026). No requiere atribución.
+
+audio1.wav  "Lofi Rain" - Pumpupthemind
+            https://pixabay.com/music/lofi-lofi-rain-647889/
+audio2.wav  "Chillhop Jazz Rainy Night" - alex-morgan
+            https://pixabay.com/music/modern-jazz-chillhop-jazz-rainy-night-552793/
+audio3.wav  "Lofi Beats Feeling" - Sub_Clair
+            https://pixabay.com/music/lofi-lofi-beats-feeling-648846/
+
+Convertidas a WAV 44.1 kHz y niveladas a unos -16 LUFS (volumen parecido al audio anterior).

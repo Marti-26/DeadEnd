@@ -31,7 +31,7 @@ const PASOS: Array[Dictionary] = [
 	{"id": "dash", "desde_x": -23.5, "texto": "Presiona ESPACIO para hacer un dash: es rápido, pero hace mucho ruido.\n"},
 	{"id": "cartel", "desde_x": -21.5, "texto": "¿Ves el cartel que señala la flecha? Puedes hacer clic sobre los carteles para leerlos.\nÁbrelo con un clic y ciérralo haciendo clic afuera."},
 	{"id": "terminal", "desde_x": -12.0, "texto": "Esa pantalla es un punto de activación. Mantén E para activarlo.\nActívalos todos para que el metro te deje avanzar."},
-	{"id": "chico", "desde_x": -6.0, "texto": "Hay alguien más adelante.\nAcércate y presiona R para hablar con él."},
+	{"id": "chico", "desde_x": -6.0, "texto": "Hay alguien más adelante.\nAcércate y presiona E para hablar con él."},
 	{"id": "esconderse", "desde_x": -2.0, "texto": "Haz lo que te dijo: escóndete bajo la banca que señala la flecha.\nSolo camina hacia ella y entrarás sola. Para salir, solo debes caminar"},
 	{"id": "salida", "desde_x": 1.5, "texto": "Eso es todo.\nSube por la escalera del fondo, desde aqui estas por tú cuenta."},
 ]
@@ -126,6 +126,10 @@ var _aviso_bloqueo: float = 0.0
 var _guias: Array[Dictionary] = []
 var _guia_tiempo: float = 0.0
 var _barrera_escalera: StaticBody3D = null
+var _aviso_saltar: Label = null
+var _confirmar_saltar: float = 0.0
+const TEXTO_SALTAR: String = "TAB · SALTAR TUTORIAL"
+const TEXTO_CONFIRMAR: String = "PRESIONA TAB OTRA VEZ PARA SALTAR EL TUTORIAL"
 
 
 func _ready() -> void:
@@ -159,6 +163,8 @@ func _ready() -> void:
 	_tomar_camara(escena)
 	_jugador = get_tree().get_first_node_in_group(Grupos.JUGADOR) as Personaje
 	if _jugador != null:
+		if not bool(_logros.get("carga", false)):
+			_jugador.bateria = 25.0
 		if _paso >= 2 and not _jugador.tiene_celular:
 			_paso = 1
 		if Partida.llegada == "":
@@ -208,6 +214,7 @@ func _process(delta: float) -> void:
 		_jugador = get_tree().get_first_node_in_group(Grupos.JUGADOR) as Personaje
 		return
 	_mover_camara(delta)
+	_actualizar_aviso_saltar(delta)
 	_atender_chico(delta)
 	var tapada: bool = _charla >= 0 or Dialogo.obtener(get_tree()).esta_visible()
 	_raiz.modulate.a = move_toward(_raiz.modulate.a, 0.0 if tapada else 1.0, delta * 5.0)
@@ -334,6 +341,7 @@ func _terminar() -> void:
 	Partida.estacion_usada = bool(previo.get("estacion", false))
 	Partida.celular_recogido = true
 	Partida.estres = 0.0
+	Partida.bateria = 80.0
 	Partida.remove_meta("tutorial_previo")
 	Partida.remove_meta("paso_tutorial")
 	if Partida.has_meta("logros_tutorial"):
@@ -341,10 +349,50 @@ func _terminar() -> void:
 	Partida.cambiar_escena(escena_juego)
 
 
+func _unhandled_input(evento: InputEvent) -> void:
+	if _terminado or not (evento is InputEventKey):
+		return
+	var tecla: InputEventKey = evento as InputEventKey
+	if not tecla.pressed or tecla.echo or tecla.physical_keycode != KEY_TAB:
+		return
+	get_viewport().set_input_as_handled()
+	if _confirmar_saltar > 0.0:
+		_aviso_saltar.text = "SALTANDO TUTORIAL..."
+		_terminar()
+		return
+	_confirmar_saltar = 3.0
+	_aviso_saltar.text = TEXTO_CONFIRMAR
+	_aviso_saltar.add_theme_color_override("font_color", AMARILLO)
+
+
+func _actualizar_aviso_saltar(delta: float) -> void:
+	if _aviso_saltar == null or _confirmar_saltar <= 0.0:
+		return
+	_confirmar_saltar -= delta
+	if _confirmar_saltar <= 0.0:
+		_aviso_saltar.text = TEXTO_SALTAR
+		_aviso_saltar.add_theme_color_override("font_color", Color(0.78, 0.96, 0.92, 0.55))
+
+
 func _construir_interfaz() -> void:
 	_capa = CanvasLayer.new()
 	_capa.layer = 4
 	add_child(_capa)
+	_aviso_saltar = Label.new()
+	_aviso_saltar.text = TEXTO_SALTAR
+	_aviso_saltar.add_theme_font_override("font", FUENTE)
+	_aviso_saltar.add_theme_font_size_override("font_size", 18)
+	_aviso_saltar.add_theme_color_override("font_color", Color(0.78, 0.96, 0.92, 0.55))
+	_aviso_saltar.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.8))
+	_aviso_saltar.add_theme_constant_override("outline_size", 6)
+	_aviso_saltar.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_aviso_saltar.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_aviso_saltar.offset_left = -720.0
+	_aviso_saltar.offset_right = -24.0
+	_aviso_saltar.offset_top = 72.0
+	_aviso_saltar.offset_bottom = 102.0
+	_aviso_saltar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_capa.add_child(_aviso_saltar)
 	_raiz = Control.new()
 	_raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_raiz.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -776,6 +824,9 @@ func _ampliar_pasillo(escena: Node) -> void:
 			caja.size.x = ampliacion
 			forma.shape = caja
 			forma.position.x = centro
+	var barrera: Node3D = copia.get_node_or_null("MuroBarrera") as Node3D
+	if barrera != null:
+		_cerrar_huecos_barrera(copia, barrera, borde - 1.5)
 	escena.add_child(copia)
 	var limite: Node = estacion.get_node_or_null("LimiteIzq")
 	if limite != null:
@@ -794,6 +845,41 @@ func _ampliar_pasillo(escena: Node) -> void:
 			luz.set("tubo", padre.get_node_or_null("Tubo"))
 			luz.set("cono", padre.get_node_or_null("Cono"))
 		escena.add_child(doble)
+
+
+func _cerrar_huecos_barrera(copia: Node3D, barrera: Node3D, desde: float) -> void:
+	var vidrio: StandardMaterial3D = StandardMaterial3D.new()
+	vidrio.albedo_color = Color(0.62, 0.8, 0.9, 0.32)
+	vidrio.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	vidrio.roughness = 0.1
+	vidrio.metallic = 0.2
+	var laton: StandardMaterial3D = StandardMaterial3D.new()
+	laton.albedo_color = Color(0.72, 0.58, 0.3)
+	laton.metallic = 0.7
+	laton.roughness = 0.35
+	for cx: float in [-7.5, 0.0, 7.5]:
+		if cx < desde:
+			continue
+		var forma: CollisionShape3D = CollisionShape3D.new()
+		var caja: BoxShape3D = BoxShape3D.new()
+		caja.size = Vector3(1.8, 2.0, 0.3)
+		forma.shape = caja
+		forma.position = Vector3(cx, 0.0, 0.0)
+		barrera.add_child(forma)
+		for lado: float in [-1.0, 1.0]:
+			_caja_compuerta(copia, Vector3(0.86, 0.8, 0.04), Vector3(cx + lado * 0.45, 0.45, barrera.position.z), vidrio)
+			_caja_compuerta(copia, Vector3(0.86, 0.05, 0.06), Vector3(cx + lado * 0.45, 0.87, barrera.position.z), laton)
+
+
+func _caja_compuerta(padre: Node3D, tam: Vector3, pos: Vector3, material: Material) -> void:
+	var malla: MeshInstance3D = MeshInstance3D.new()
+	var caja: BoxMesh = BoxMesh.new()
+	caja.size = tam
+	malla.mesh = caja
+	malla.material_override = material
+	malla.position = pos
+	malla.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	padre.add_child(malla)
 
 
 func _acortar_pasillo(escena: Node) -> void:
@@ -895,7 +981,7 @@ func _atender_chico(delta: float) -> void:
 			_charla = -1
 			_charla_hecha = true
 		return
-	if not Input.is_action_just_pressed("hablar") or dialogo.esta_visible():
+	if not Input.is_action_just_pressed("usar") or dialogo.esta_visible():
 		return
 	var d: Vector3 = _chico.global_position - _jugador.global_position
 	if Vector2(d.x, d.z).length() > 2.4:

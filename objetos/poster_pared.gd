@@ -31,19 +31,29 @@ extends Node3D
 		_reconstruir()
 
 const FUENTE: FontFile = preload("res://assets/font/ShareTechMono-Regular.ttf")
-const DESTELLOS: Script = preload("res://objetos/destellos.gd")
+const CADA_BRILLO: float = 6.5
+const DURACION_BRILLO: float = 1.6
 const CODIGO_SOMBREADO: String = """
 shader_type spatial;
 uniform sampler2D textura : source_color, filter_linear_mipmap_anisotropic;
 uniform vec4 tinte : source_color = vec4(1.0);
 uniform float saturacion = 1.0;
 uniform float brillo = 0.1;
+uniform vec4 color_brillo : source_color = vec4(1.0, 0.84, 0.55, 1.0);
+uniform float intensidad_brillo = 0.22;
+uniform float ancho_brillo = 0.16;
+uniform float progreso = 2.0;
 void fragment() {
 	vec4 c = texture(textura, UV);
 	float gris = dot(c.rgb, vec3(0.299, 0.587, 0.114));
 	vec3 color = mix(vec3(gris), c.rgb, saturacion) * tinte.rgb;
+	float p = clamp(progreso, -1.0, 2.0);
+	float pos = mix(-0.25, 1.25, p);
+	float diagonal = (UV.x + UV.y * 0.5) / 1.5;
+	float banda = clamp(1.0 - abs(diagonal - pos) / max(ancho_brillo, 0.005), 0.0, 1.0);
+	banda = banda * banda * (3.0 - 2.0 * banda) * step(0.0, p) * step(p, 1.0);
 	ALBEDO = color;
-	EMISSION = color * brillo;
+	EMISSION = color * brillo + color_brillo.rgb * banda * intensidad_brillo * mix(0.35, 1.0, gris);
 	ROUGHNESS = 0.85;
 	SPECULAR = 0.2;
 	ALPHA = c.a;
@@ -54,11 +64,26 @@ void fragment() {
 static var _sombreado: Shader = null
 
 var _borde: Node3D = null
+var _material: ShaderMaterial = null
+var _reloj: float = 0.0
+var _desfase: float = -1.0
 var _capa: CanvasLayer = null
 
 
 func _ready() -> void:
 	_reconstruir()
+
+
+func _process(delta: float) -> void:
+	_reloj = fmod(_reloj + delta, 3600.0)
+	_actualizar_brillo()
+
+
+func _actualizar_brillo() -> void:
+	if _material == null:
+		return
+	var fase: float = fposmod(_reloj + _desfase, CADA_BRILLO)
+	_material.set_shader_parameter("progreso", fase / DURACION_BRILLO)
 
 
 func _reconstruir() -> void:
@@ -108,24 +133,22 @@ func _reconstruir() -> void:
 	_borde.name = "Borde"
 	_borde.visible = false
 	contenido.add_child(_borde)
-	var azul: StandardMaterial3D = StandardMaterial3D.new()
-	azul.albedo_color = Color(0.3, 0.65, 1.0)
-	azul.emission_enabled = true
-	azul.emission = Color(0.3, 0.65, 1.0)
-	azul.emission_energy_multiplier = 2.5
+	var ambar: StandardMaterial3D = StandardMaterial3D.new()
+	ambar.albedo_color = Color(1.0, 0.68, 0.36)
+	ambar.emission_enabled = true
+	ambar.emission = Color(1.0, 0.68, 0.36)
+	ambar.emission_energy_multiplier = 2.2
 	var g: float = 0.025
 	var ancho_b: float = tam.x + 0.06
 	var alto_b: float = tam.y + 0.06
-	_linea(azul, Vector3(ancho_b + g, g, 0.01), Vector3(0, alto_b * 0.5, 0.01))
-	_linea(azul, Vector3(ancho_b + g, g, 0.01), Vector3(0, -alto_b * 0.5, 0.01))
-	_linea(azul, Vector3(g, alto_b + g, 0.01), Vector3(-ancho_b * 0.5, 0, 0.01))
-	_linea(azul, Vector3(g, alto_b + g, 0.01), Vector3(ancho_b * 0.5, 0, 0.01))
-	var destellos: MeshInstance3D = DESTELLOS.new() as MeshInstance3D
-	destellos.name = "Brillo"
-	destellos.set("tamano", tam)
-	destellos.set("textura", textura)
-	destellos.position = Vector3(0, 0, 0.006)
-	contenido.add_child(destellos)
+	_linea(ambar, Vector3(ancho_b + g, g, 0.01), Vector3(0, alto_b * 0.5, 0.01))
+	_linea(ambar, Vector3(ancho_b + g, g, 0.01), Vector3(0, -alto_b * 0.5, 0.01))
+	_linea(ambar, Vector3(g, alto_b + g, 0.01), Vector3(-ancho_b * 0.5, 0, 0.01))
+	_linea(ambar, Vector3(g, alto_b + g, 0.01), Vector3(ancho_b * 0.5, 0, 0.01))
+	_material = mat
+	if _desfase < 0.0:
+		_desfase = randf() * CADA_BRILLO
+	_actualizar_brillo()
 	if Engine.is_editor_hint():
 		return
 	var area: Area3D = Area3D.new()
