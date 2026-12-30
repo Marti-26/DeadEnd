@@ -15,7 +15,7 @@ func _ready() -> void:
 		return
 	for n: Node in escena.find_children("*", "Node3D", true, false):
 		var guion: Script = n.get_script() as Script
-		if guion != null and guion.resource_path == ZONA_SEGURA_SCRIPT:
+		if (guion != null and guion.resource_path == ZONA_SEGURA_SCRIPT) or n.is_in_group(&"destino_zona_segura"):
 			_zona = n as Node3D
 			break
 	if _zona == null:

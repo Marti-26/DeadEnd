@@ -3,6 +3,8 @@ extends Area3D
 
 @export_file("*.tscn") var destino: String = ""
 @export var llegada: String = ""
+## Segundos con la pantalla en negro antes de cargar la otra escena.
+@export var pausa: float = 0.0
 
 var _usada: bool = false
 
@@ -18,4 +20,4 @@ func _al_entrar(cuerpo: Node3D) -> void:
 	var pj: Personaje = cuerpo as Personaje
 	if pj != null and Partida != null:
 		Partida.guardar_estado_personaje(pj)
-	Partida.cambiar_escena(destino, llegada)
+	Partida.cambiar_escena(destino, llegada, pausa)

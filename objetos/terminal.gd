@@ -1,7 +1,7 @@
 class_name Terminal
 extends StaticBody3D
 
-@export_range(1, 2) var numero_terminal: int = 1
+@export_range(1, 5) var numero_terminal: int = 1
 @export var pantalla: MeshInstance3D
 @export var pared_soporte: StaticBody3D
 
@@ -21,7 +21,7 @@ func _ready() -> void:
 		material_pantalla = pantalla.material_override as ShaderMaterial
 	set_physics_process(material_pantalla != null)
 
-	var ya_activada := Partida.terminal_1_activada if numero_terminal == 1 else Partida.terminal_2_activada
+	var ya_activada := Partida.terminal_activada(numero_terminal)
 	if ya_activada:
 		_mostrar_activado()
 

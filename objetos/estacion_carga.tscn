@@ -1,0 +1,155 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://b2ef24cd2g4vs" path="res://objetos/estacion_carga.gd" id="1_script"]
+[ext_resource type="FontFile" uid="uid://cdufsefxihski" path="res://assets/font/ShareTechMono-Regular.ttf" id="2_fuente"]
+[ext_resource type="AudioStream" uid="uid://fx0giaqm2n3s" path="res://Sonidos/Efectos/recarga.wav" id="3_recarga"]
+
+[sub_resource type="BoxMesh" id="CuerpoCarga"]
+size = Vector3(1.4, 1.7, 0.6)
+
+[sub_resource type="StandardMaterial3D" id="MatCuerpoCarga"]
+albedo_color = Color(0.2, 0.33, 0.35, 1)
+metallic = 0.3
+roughness = 0.4
+
+[sub_resource type="BoxShape3D" id="FormaCarga"]
+size = Vector3(1.4, 1.7, 0.6)
+
+[sub_resource type="BoxMesh" id="PantallaCarga"]
+size = Vector3(1, 0.35, 0.03)
+
+[sub_resource type="StandardMaterial3D" id="MatPantallaCarga"]
+albedo_color = Color(0.05, 0.08, 0.08, 1)
+emission_enabled = true
+emission = Color(0.45, 1, 0.75, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="BoxMesh" id="Casillero"]
+size = Vector3(0.38, 0.26, 0.03)
+
+[sub_resource type="StandardMaterial3D" id="MatCasillero"]
+albedo_color = Color(0.85, 0.88, 0.9, 1)
+metallic = 0.6
+roughness = 0.3
+
+[sub_resource type="BoxMesh" id="LuzCasillero"]
+size = Vector3(0.05, 0.05, 0.02)
+
+[sub_resource type="StandardMaterial3D" id="MatLuzCasillero"]
+albedo_color = Color(1, 0.42, 0.7, 1)
+emission_enabled = true
+emission = Color(1, 0.42, 0.7, 1)
+emission_energy_multiplier = 3.0
+
+[node name="EstacionCarga" type="StaticBody3D" node_paths=PackedStringArray("pantalla", "aviso")]
+script = ExtResource("1_script")
+pantalla = NodePath("Pantalla")
+aviso = NodePath("Aviso")
+
+[node name="Cuerpo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+mesh = SubResource("CuerpoCarga")
+surface_material_override/0 = SubResource("MatCuerpoCarga")
+
+[node name="Forma" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("FormaCarga")
+
+[node name="Pantalla" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0.31)
+mesh = SubResource("PantallaCarga")
+surface_material_override/0 = SubResource("MatPantallaCarga")
+
+[node name="Casillero0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 0.45, 0.31)
+mesh = SubResource("Casillero")
+surface_material_override/0 = SubResource("MatCasillero")
+
+[node name="Piloto0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.29, 0.53, 0.33)
+mesh = SubResource("LuzCasillero")
+surface_material_override/0 = SubResource("MatLuzCasillero")
+
+[node name="Casillero1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0.31)
+mesh = SubResource("Casillero")
+surface_material_override/0 = SubResource("MatCasillero")
+
+[node name="Piloto1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 0.53, 0.33)
+mesh = SubResource("LuzCasillero")
+surface_material_override/0 = SubResource("MatLuzCasillero")
+
+[node name="Casillero2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0.45, 0.31)
+mesh = SubResource("Casillero")
+surface_material_override/0 = SubResource("MatCasillero")
+
+[node name="Piloto2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.53, 0.33)
+mesh = SubResource("LuzCasillero")
+surface_material_override/0 = SubResource("MatLuzCasillero")
+
+[node name="Casillero3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 0.79, 0.31)
+mesh = SubResource("Casillero")
+surface_material_override/0 = SubResource("MatCasillero")
+
+[node name="Piloto3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.29, 0.87, 0.33)
+mesh = SubResource("LuzCasillero")
+surface_material_override/0 = SubResource("MatLuzCasillero")
+
+[node name="Casillero4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.79, 0.31)
+mesh = SubResource("Casillero")
+surface_material_override/0 = SubResource("MatCasillero")
+
+[node name="Piloto4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 0.87, 0.33)
+mesh = SubResource("LuzCasillero")
+surface_material_override/0 = SubResource("MatLuzCasillero")
+
+[node name="Casillero5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0.79, 0.31)
+mesh = SubResource("Casillero")
+surface_material_override/0 = SubResource("MatCasillero")
+
+[node name="Piloto5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.87, 0.33)
+mesh = SubResource("LuzCasillero")
+surface_material_override/0 = SubResource("MatLuzCasillero")
+
+[node name="Rotulo" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.04831171, 2.135015, 0.31999993)
+pixel_size = 0.006
+modulate = Color(0.6, 1.6, 1.15, 1)
+outline_modulate = Color(0, 0.1, 0.07, 1)
+text = "C4rg4 
+d3 c3lul4r3$
+"
+font = ExtResource("2_fuente")
+font_size = 48
+outline_size = 8
+
+[node name="Aviso" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0.6)
+visible = false
+pixel_size = 0.006
+billboard = 1
+no_depth_test = true
+modulate = Color(1.5, 1.7, 1.8, 1)
+outline_modulate = Color(0, 0.12, 0.18, 1)
+text = "GUARDADO"
+font = ExtResource("2_fuente")
+font_size = 56
+
+[node name="Luz" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0.8)
+light_color = Color(0.45, 1, 0.75, 1)
+light_energy = 1.2
+omni_range = 3.0
+
+[node name="SonidoRecarga" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("3_recarga")
+bus = &"Juego"

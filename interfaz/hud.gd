@@ -462,7 +462,7 @@ func _actualizar_interaccion(delta: float) -> void:
 	if obj_cercano != null and is_instance_valid(obj_cercano):
 		if obj_cercano is EstacionCarga:
 			if _tiene_celular():
-				var estacion_agotada: bool = ("usada" in obj_cercano and bool(obj_cercano.get("usada"))) or (Partida != null and Partida.estacion_usada)
+				var estacion_agotada: bool = bool(obj_cercano.call("esta_agotada")) if obj_cercano.has_method("esta_agotada") else (Partida != null and Partida.estacion_usada)
 				if estacion_agotada:
 					_label_interaccion.text = "Sin energía para cargar"
 					_barra_interaccion.visible = false
@@ -639,6 +639,12 @@ func _determinar_y_mostrar_ubicacion(forzar: bool = false) -> void:
 		texto = "ESTACIÓN TERMINAL —LÍNEA 0"
 	elif "zona_b" in ruta:
 		texto = "ESTACIÓN TERMINAL — LÍNEA 1"
+	elif "galeria_banos" in ruta:
+		return
+	elif "galeria_segundo_piso" in ruta:
+		texto = "GALERÍA - SEGUNDO PISO (ZONA SEGURA)"
+	elif "estacion_galeria" in ruta:
+		texto = "ESTACIÓN GALERÍA — LÍNEA 1"
 	elif "segundo_piso" in ruta:
 		texto = "LÍNEA 1 - SEGUNDO PISO (ZONA SEGURA)"
 	elif "zona_c" in ruta:

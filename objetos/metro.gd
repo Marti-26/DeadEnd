@@ -318,7 +318,7 @@ func _iniciar_transicion_final() -> void:
 	animacion.tween_property(negro, "color:a", 1.0, 0.75)
 	animacion.tween_interval(0.2)
 	await animacion.finished
-	Partida.cambiar_escena(Partida.ESCENA_FINAL)
+	Partida.cambiar_escena(Partida.siguiente_escena_metro())
 
 func _cambiar(nuevo: Estado) -> void:
 	estado = nuevo
@@ -360,7 +360,7 @@ func _cambiar(nuevo: Estado) -> void:
 			print("la gata llega en el metro")
 			# Notificar al HUD la ubicación tras el viaje en circuito cerrado solo si seguimos en Zona B
 			var escena_actual: Node = get_tree().current_scene
-			if escena_actual != null and "zona_b" in escena_actual.scene_file_path.to_lower():
+			if escena_actual != null and ("zona_b" in escena_actual.scene_file_path.to_lower() or "estacion_galeria" in escena_actual.scene_file_path.to_lower()):
 				var hud: Node = get_tree().get_first_node_in_group(Grupos.GRUPO_HUD)
 				if hud != null and hud.has_method("mostrar_banner_ubicacion"):
 					hud._determinar_y_mostrar_ubicacion(true)

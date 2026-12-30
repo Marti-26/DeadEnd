@@ -1,0 +1,186 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://niveles/galeria_segundo_piso.gd" id="gsp_script"]
+[ext_resource type="PackedScene" path="res://objetos/estacion_carga.tscn" id="gsp_carga"]
+[ext_resource type="Script" path="res://niveles/zona_segura_galeria.gd" id="1_paofu"]
+[ext_resource type="Script" uid="uid://bj0372xnq02wk" path="res://personajes/Gatita/personaje.gd" id="2_snug6"]
+[ext_resource type="PackedScene" uid="uid://j5agalseuliu" path="res://personajes/Gatita/gatita.tscn" id="3_io4ey"]
+[ext_resource type="Script" uid="uid://bh2bylh8kjoo8" path="res://mecanicas/dash.gd" id="4_qcwi2"]
+[ext_resource type="Script" uid="uid://cqv5bh23wl3n3" path="res://mecanicas/interactuar.gd" id="5_li24r"]
+[ext_resource type="Script" uid="uid://bh3ei7hjfvyk5" path="res://mecanicas/ruido.gd" id="6_7wtla"]
+[ext_resource type="Script" uid="uid://6l6v2g14wi" path="res://mecanicas/esconderse.gd" id="7_mlnh4"]
+[ext_resource type="Script" uid="uid://cjb6fbriprfvw" path="res://mecanicas/salud.gd" id="8_ijoqr"]
+[ext_resource type="AudioStream" uid="uid://dko1vuws25jap" path="res://Sonidos/Jugador/pasos.wav" id="9_gvgpu"]
+[ext_resource type="AudioStream" uid="uid://butc8q385uggq" path="res://Sonidos/Jugador/latidos.wav" id="10_yifmd"]
+[ext_resource type="AudioStream" uid="uid://c51ft5btj10h4" path="res://Sonidos/Jugador/respircion.wav" id="11_7mudl"]
+[ext_resource type="AudioStream" uid="uid://bkiffdughthbl" path="res://Sonidos/Efectos/linterna.wav" id="13_oa7xj"]
+[ext_resource type="AudioStream" uid="uid://xesjpdslfwad" path="res://Sonidos/Efectos/Celular.mp3" id="14_67o5q"]
+[ext_resource type="AudioStream" uid="uid://c6xn87qsspf2s" path="res://Sonidos/Jugador/meow2.mp3" id="15_8y4mi"]
+[ext_resource type="AudioStream" uid="uid://b24hk0wedmjao" path="res://Sonidos/Jugador/meow.wav" id="16_dekms"]
+[ext_resource type="Script" uid="uid://bvblnav03id4i" path="res://personajes/Gatita/camara_fija.gd" id="17_euj3k"]
+[ext_resource type="Script" uid="uid://chlx4hyqucufu" path="res://niveles/llegada.gd" id="21_paofu"]
+[ext_resource type="Script" uid="uid://cmaoevvcsdw4y" path="res://mecanicas/puerta_escena.gd" id="22_xrkva"]
+[ext_resource type="AudioStream" uid="uid://c666lg5t6mmsq" path="res://Sonidos/Ambiente/Luces.wav" id="25_lum6r"]
+[ext_resource type="AudioStream" uid="uid://dw6nrxsaxx3ph" path="res://Sonidos/Ambiente/Ventilador.wav" id="26_e45c1"]
+[sub_resource type="Environment" id="Entorno"]
+background_mode = 1
+background_color = Color(0.01, 0.012, 0.03, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.06, 0.07, 0.16, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 2
+glow_enabled = true
+glow_levels/2 = 1.0
+glow_levels/3 = 1.0
+glow_levels/4 = 1.0
+glow_levels/5 = 1.0
+glow_levels/6 = 1.0
+glow_intensity = 1.0
+glow_strength = 1.1
+glow_bloom = 0.03
+glow_hdr_threshold = 0.8
+fog_enabled = true
+fog_light_color = Color(0.05, 0.06, 0.14, 1)
+fog_density = 0.006
+adjustment_enabled = true
+adjustment_contrast = 1.2
+adjustment_saturation = 1.2
+
+[sub_resource type="CapsuleShape3D" id="Capsula"]
+radius = 0.35
+height = 1.75
+
+[sub_resource type="BoxShape3D" id="FormaBajada"]
+size = Vector3(2.9, 2, 2.6)
+
+[node name="GaleriaSegundoPiso" type="Node3D"]
+script = ExtResource("gsp_script")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Entorno")
+
+[node name="LuzLuna" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.906308, -0.346189, 0.242404, 0, 0.573576, 0.819152, -0.422618, -0.742404, 0.519837, 0, 8, 0)
+light_color = Color(0.55, 0.62, 0.95, 1)
+light_energy = 0.12
+shadow_enabled = true
+
+[node name="Decorado" type="Node3D" parent="." groups=["destino_zona_segura"]]
+script = ExtResource("1_paofu")
+mostrar_gato = false
+mostrar_caniche = false
+
+[node name="Personaje" type="CharacterBody3D" parent="." node_paths=PackedStringArray("camara") groups=["jugador"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.05, 0.6)
+script = ExtResource("2_snug6")
+camara = NodePath("../Camara")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Personaje"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
+shape = SubResource("Capsula")
+
+[node name="Sprite" parent="Personaje" instance=ExtResource("3_io4ey")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, 0)
+
+[node name="Dash" type="Node" parent="Personaje"]
+script = ExtResource("4_qcwi2")
+
+[node name="Interactuar" type="Node" parent="Personaje"]
+script = ExtResource("5_li24r")
+
+[node name="Ruido" type="Node" parent="Personaje"]
+script = ExtResource("6_7wtla")
+radio = 4.0
+
+[node name="Esconderse" type="Node" parent="Personaje"]
+script = ExtResource("7_mlnh4")
+
+[node name="Salud" type="Node" parent="Personaje"]
+script = ExtResource("8_ijoqr")
+
+[node name="Pasos" type="AudioStreamPlayer3D" parent="Personaje"]
+stream = ExtResource("9_gvgpu")
+attenuation_model = 3
+volume_db = 6.9
+unit_size = 20.0
+max_db = 0.0
+bus = &"Juego"
+
+[node name="Latidos" type="AudioStreamPlayer" parent="Personaje"]
+stream = ExtResource("10_yifmd")
+volume_db = -15.0
+bus = &"Juego"
+
+[node name="Respiracion" type="AudioStreamPlayer" parent="Personaje"]
+stream = ExtResource("11_7mudl")
+volume_db = -15.0
+bus = &"Juego"
+
+[node name="MusicaAudifonos" type="AudioStreamPlayer" parent="Personaje"]
+bus = &"MusicaAudifonos"
+
+[node name="Linterna" type="AudioStreamPlayer" parent="Personaje"]
+stream = ExtResource("13_oa7xj")
+
+[node name="Celular" type="AudioStreamPlayer" parent="Personaje"]
+stream = ExtResource("14_67o5q")
+bus = &"Juego"
+
+[node name="MeowEsconderse" type="AudioStreamPlayer" parent="Personaje"]
+stream = ExtResource("15_8y4mi")
+volume_db = -8.0
+bus = &"Juego"
+
+[node name="MeowDash" type="AudioStreamPlayer" parent="Personaje"]
+stream = ExtResource("16_dekms")
+volume_db = -3.0
+bus = &"Juego"
+
+[node name="Camara" type="Camera3D" parent="." node_paths=PackedStringArray("objetivo")]
+transform = Transform3D(1, 0, 0, 0, 0.76604444, 0.6427876, 0, -0.6427876, 0.76604444, -5.2, 14.141328, 16.052977)
+projection = 1
+current = true
+size = 11.0
+script = ExtResource("17_euj3k")
+objetivo = NodePath("../Personaje")
+limite_x = 5.2
+rango_x = Vector2(-8.0, 5.2)
+limite_z = Vector2(-1.2, 2.5)
+
+[node name="EstacionCarga" parent="." instance=ExtResource("gsp_carga")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0, -3.6)
+id_estacion = 2
+
+[node name="PuntoGuardado" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.1, -2.4)
+script = ExtResource("21_paofu")
+
+[node name="DesdeEstacion" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.1, 0.6)
+script = ExtResource("21_paofu")
+
+[node name="DesdeBanos" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.2, 0.1, -3.1)
+script = ExtResource("21_paofu")
+
+[node name="Bajada" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -0.5, 3.3)
+collision_layer = 0
+script = ExtResource("22_xrkva")
+destino = "res://niveles/estacion_galeria.tscn"
+llegada = "DesdeSegundoPiso"
+
+[node name="Forma" type="CollisionShape3D" parent="Bajada"]
+shape = SubResource("FormaBajada")
+
+[node name="LucesAmbiente" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("25_lum6r")
+volume_db = -24.0
+autoplay = true
+bus = &"Juego"
+
+[node name="VentilacionAmbiente" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("26_e45c1")
+volume_db = -22.0
+autoplay = true
+bus = &"Juego"
