@@ -6,6 +6,8 @@ extends StaticBody3D
 @export var punto_guardado: String = "PuntoGuardado"
 @export var pantalla: MeshInstance3D
 @export var aviso: Label3D
+## 1 = estación de la Línea 1 (segundo piso), 2 = Galería. Cada una se agota por separado.
+@export var id_estacion: int = 1
 
 var _mat: StandardMaterial3D
 var usada: bool = false
@@ -37,7 +39,7 @@ func _ready() -> void:
 		pantalla.material_override = _mat
 	if aviso != null:
 		aviso.visible = false
-	if Partida != null and Partida.estacion_usada:
+	if Partida != null and Partida.estacion_carga_usada(id_estacion):
 		usada = true
 	_decorar()
 	_pintar()
@@ -46,11 +48,15 @@ func _ready() -> void:
 func puede_usar(jugador: Personaje) -> bool:
 	if jugador == null or not jugador.tiene_celular:
 		return false
-	if usada or (Partida != null and Partida.estacion_usada):
+	if usada or (Partida != null and Partida.estacion_carga_usada(id_estacion)):
 		return false
 	if jugador.bateria >= carga:
 		return false
 	return true
+
+func esta_agotada() -> bool:
+	return usada or (Partida != null and Partida.estacion_carga_usada(id_estacion))
+
 
 func rechazar_uso() -> void:
 	var pj: Personaje = get_tree().get_first_node_in_group(Grupos.JUGADOR) as Personaje
@@ -63,7 +69,7 @@ func rechazar_uso() -> void:
 		)
 		return
 
-	if usada or (Partida != null and Partida.estacion_usada):
+	if usada or (Partida != null and Partida.estacion_carga_usada(id_estacion)):
 		_mostrar("AGOTADA")
 		Dialogo.obtener(get_tree()).mostrar(
 			"ESTACIÓN DE CARGA",
@@ -90,7 +96,7 @@ func usar() -> void:
 		Partida.bateria = carga
 		usada = true
 		if Partida != null:
-			Partida.estacion_usada = true
+			Partida.marcar_estacion_carga(id_estacion)
 			Partida.guardar_estado_personaje(pj)
 		# Sonido al recargar la batería
 		sonido_recarga.stop()
@@ -107,7 +113,7 @@ func _pintar() -> void:
 	if _mat == null:
 		return
 	var rotulo: Label3D = get_node_or_null("Rotulo") as Label3D
-	if usada or (Partida != null and Partida.estacion_usada):
+	if usada or (Partida != null and Partida.estacion_carga_usada(id_estacion)):
 		_mat.emission = Color(0.9, 0.35, 0.6)
 		_mat.emission_energy_multiplier = 0.8
 		if rotulo != null:
@@ -244,7 +250,7 @@ func _process(delta: float) -> void:
 	if _mat_neon == null:
 		return
 	_tiempo += delta
-	var agotada: bool = usada or (Partida != null and Partida.estacion_usada)
+	var agotada: bool = usada or (Partida != null and Partida.estacion_carga_usada(id_estacion))
 	var progreso: float = 0.0 if agotada else _progreso_actual()
 	var cargando: bool = progreso > 0.001
 	if cargando:

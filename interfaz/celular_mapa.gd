@@ -20,18 +20,26 @@ signal abierto_cambiado(esta_abierto: bool)
 const NOMBRES_ZONA: Dictionary = {
 	"zona_b": "ESTACIÓN TERMINAL",
 	"segundo_piso": "PISO 2 (ZONA SEGURA)",
+	"estacion_galeria": "ESTACIÓN GALERÍA",
+	"galeria_segundo_piso": "GALERÍA · PISO 2",
+	"galeria_banos": "BAÑOS",
 	"zona_c_final": "TERMINAL SUR",
 }
 
 const NIVELES: Dictionary = {
 	"segundo_piso": "ZONA SEGURA",
 	"zona_b": "NIVEL - 1",
+	"estacion_galeria": "NIVEL - 2",
+	"galeria_segundo_piso": "ZONA SEGURA",
+	"galeria_banos": "PISO 2",
 	"zona_c_final": "FIN DE LÍNEA",
 }
 
 const PISOS: Array[Array] = [
 	["segundo_piso", "N-1", "PISO 2 - ZONA SEGURA"],
 	["zona_b", "N-1", "ANDEN LINEA 1"],
+	["galeria_segundo_piso", "N-2", "PISO 2 - ZONA SEGURA"],
+	["estacion_galeria", "N-2", "GALERÍA (LÍNEA 1)"],
 	["zona_c_final", ">", "TERMINAL SUR (SALIDA)"],
 ]
 
@@ -248,11 +256,15 @@ func _actualizar_textos(delta: float) -> void:
 
 func _actualizar_terminales() -> void:
 	var activadas := Partida.contar_terminales_activadas()
+	# Al cambiar de estación cambia el total aunque la cuenta coincida.
+	activadas += 100 * Partida.total_terminales()
 	if activadas == _terminales_mostradas:
 		return
 	_terminales_mostradas = activadas
-	_terminales.text = "TERMINALES · %d/%d ACTIVADAS" % [activadas, Partida.TOTAL_TERMINALES]
-	var faltan := Partida.TOTAL_TERMINALES - activadas
+	activadas = Partida.contar_terminales_activadas()
+	var total := Partida.total_terminales()
+	_terminales.text = "TERMINALES · %d/%d ACTIVADAS" % [activadas, total]
+	var faltan := total - activadas
 	var color_texto := color_crema if faltan == 0 else color_vino
 	_estilo_terminales.bg_color = color_vino if faltan == 0 else color_rosa.lightened(0.45)
 	_terminales.add_theme_color_override("font_color", color_texto)
@@ -278,13 +290,16 @@ func _construir_pisos(pantalla: Control, pos: Vector2, ancho_caja: float) -> voi
 
 
 func _actualizar_pisos(clave: String) -> void:
-	var zona_c_conocida: bool = clave == "zona_c_final" or (Partida != null and Partida.terminales_completadas())
+	var zona_c_conocida: bool = clave == "zona_c_final" or (Partida != null and Partida.estacion_2_completada())
+	var galeria_conocida: bool = clave in ["estacion_galeria", "galeria_segundo_piso", "galeria_banos", "zona_c_final"] or (Partida != null and Partida.estacion_1_completada())
 	for i: int in PISOS.size():
 		var piso: Array = PISOS[i]
 		var actual: bool = piso[0] == clave
 		var nombre: String = str(piso[2])
 		if piso[0] == "zona_c_final" and not zona_c_conocida:
 			nombre = _corromper("??????", 0.5)
+		elif piso[0] in ["estacion_galeria", "galeria_segundo_piso"] and not galeria_conocida:
+			nombre = _corromper("???????", 0.5)
 		_pisos_texto[i].text = "%s  %s%s" % [piso[1], nombre, "   < TÚ" if actual else ""]
 		_pisos_fondo[i].visible = actual
 		_pisos_texto[i].add_theme_color_override("font_color", color_crema if actual else color_vino)
@@ -293,10 +308,16 @@ func _actualizar_pisos(clave: String) -> void:
 func _lugar_actual(clave: String) -> String:
 	var base: String = str(NOMBRES_ZONA.get(clave, clave.to_upper()))
 	var jugador: Node3D = get_tree().get_first_node_in_group(Grupos.JUGADOR) as Node3D
-	if jugador == null or clave != "zona_b":
+	if jugador == null or not (clave in ["zona_b", "estacion_galeria"]):
 		return base
 	if _en_vagon(jugador):
 		return "VAGÓN"
+	if clave == "estacion_galeria":
+		if jugador.is_in_group(Grupos.FUERA_DE_ALCANCE):
+			return "ESCALERAS"
+		if jugador.global_position.y > 0.4:
+			return "GALERÍA ALTA"
+		return base
 	if jugador.is_in_group(Grupos.FUERA_DE_ALCANCE) and not jugador.is_in_group(Grupos.ZONA_SEGURA):
 		return "ESCALERAS"
 	return base

@@ -1,0 +1,20 @@
+{
+	"alto_px": 1437,
+	"ancho_px": 6920,
+	"arriba": [
+		0.0,
+		0.766044497489929,
+		-0.642787635326385
+	],
+	"derecha": [
+		1.0,
+		0.0,
+		0.0
+	],
+	"escena": "res://niveles/estacion_galeria.tscn",
+	"px_por_metro": 80.0,
+	"u_max": 41.0,
+	"u_min": -45.5,
+	"v_max": 9.29970836639404,
+	"v_min": -8.65692043304443
+}

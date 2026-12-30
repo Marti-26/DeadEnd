@@ -104,8 +104,9 @@ func _preparar(escena: Node) -> void:
 	var ruta: String = escena.scene_file_path
 	var primer_piso: bool = ruta.ends_with("zona_b.tscn")
 	var segundo_piso: bool = ruta.ends_with("segundo_piso.tscn")
+	var galeria: bool = ruta.ends_with("estacion_galeria.tscn")
 	if temperatura_zonas:
-		_ajustar_temperatura(escena, primer_piso, segundo_piso)
+		_ajustar_temperatura(escena, primer_piso, segundo_piso, galeria)
 	if polvo_en_luces:
 		_poner_polvo()
 	if zumbido_tubos:
@@ -143,7 +144,7 @@ func _recolectar_luces(raiz: Node) -> void:
 		_con_script[luz] = luz.get_script() != null
 
 
-func _ajustar_temperatura(escena: Node, primer_piso: bool, segundo_piso: bool) -> void:
+func _ajustar_temperatura(escena: Node, primer_piso: bool, segundo_piso: bool, galeria: bool = false) -> void:
 	var entornos: Array[Node] = escena.find_children("*", "WorldEnvironment", true, false)
 	if entornos.is_empty():
 		return
@@ -157,6 +158,10 @@ func _ajustar_temperatura(escena: Node, primer_piso: bool, segundo_piso: bool) -
 	elif segundo_piso:
 		entorno.ambient_light_color = entorno.ambient_light_color.lerp(Color(0.13, 0.08, 0.2), 0.4)
 		entorno.fog_light_color = entorno.fog_light_color.lerp(Color(0.12, 0.07, 0.18), 0.4)
+	elif galeria:
+		# Galería: ámbar polvoriento, un poco más cálido y brumoso que la Línea 1.
+		entorno.ambient_light_color = entorno.ambient_light_color.lerp(Color(0.11, 0.07, 0.04), 0.35)
+		entorno.fog_light_color = entorno.fog_light_color.lerp(Color(0.14, 0.08, 0.04), 0.35)
 	else:
 		return
 	mundo.environment = entorno

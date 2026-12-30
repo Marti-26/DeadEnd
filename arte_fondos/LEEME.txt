@@ -1,0 +1,29 @@
+FONDOS PINTADOS (prueba: andén de la Estación Galería)
+
+1. Abre en Krita:  arte_fondos/fuentes/galeria_anden.ora
+   Capas:
+   - "Pinta aqui"                  -> pinta en esta (o agrega más encima).
+   - "Contornos (guia opcional)"   -> oculta; contornos de la escena si los necesitas.
+   - "Como se ve en el juego"      -> la escena tal cual se ve hoy, sin filtros.
+   - "Version aclarada"            -> oculta; la misma imagen más clara para ver detalles.
+   - "Colores base sin luz"        -> oculta; colores de cada material sin sombras.
+   No cambies el tamaño del lienzo (6920 x 1437).
+
+2. Cuando quieras probar: oculta las capas de guía que no quieras que salgan y usa
+   Archivo > Exportar... como PNG en:
+       arte_fondos/galeria/galeria_anden.png
+   Vuelve a Godot: al detectar ese archivo, el andén se pinta solo (nodo FondoPintado
+   de la escena estacion_galeria). Puedes reexportar cuantas veces quieras.
+
+   - "Luz dinamica" del nodo FondoPintado: cuánto suman las luces del juego (linterna,
+     parpadeos) encima de tu pintura. 0 = tu pintura tal cual.
+   - "Activo": apaga/enciende la pintura para comparar.
+   - Lo que brilla (tubos, neones, conos de luz), los pósters, la gata, el metro y los
+     puntos de activación no se pintan: conservan su aspecto.
+
+3. Si cambias el escenario y quieres nuevas imágenes base:
+   godot --path . -s res://herramientas/render_fondo.gd -- res://niveles/estacion_galeria.tscn arte_fondos/fuentes 80
+   (deja base_luz.png, base_plano.png y encuadre.json; mueve encuadre.json a arte_fondos/galeria/)
+
+fuentes/pintura_anden_demo.png es solo un ejemplo hecho automáticamente para comprobar
+que la proyección calza; no es el estilo final.
